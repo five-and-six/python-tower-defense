@@ -275,7 +275,10 @@ class Enemy(Sprite):
 
     def _hit_base(self):
         """Hit the base!"""
-        self.game.base_health -= self.damage
+        if not self.game.base_shield:
+            self.game.base_health -= self.damage
+        else:
+            self.game.base_shield = False
         if self.game.base_health <= 0:
             self.game.game_active = False
         self.defeated()

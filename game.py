@@ -4,8 +4,8 @@ from settings import Settings
 from button import Button
 from scoreboard import Scoreboard
 from tower import Tower
-from menu import Menu
 from enemy import Enemy
+from popup import Popup
 
 class TowerDefense:
     """A recreation of the Tower Defense game!"""
@@ -18,6 +18,7 @@ class TowerDefense:
         self.screen = pygame.display.set_mode((self.settings.screen_width, self.settings.screen_height))
         pygame.display.set_caption("Tower Defense")
         self.you_lose = pygame.image.load('images/you_lose.bmp')
+        self.base_shield_image = pygame.image.load('images/base_shield.bmp')
         self.screen_rect = self.screen.get_rect()
         self.screen_size = (self.settings.screen_width, self.settings.screen_height)
         self.start_button = Button(self, "Start", self.screen_rect.center)
@@ -37,9 +38,13 @@ class TowerDefense:
         self.shortcut = pygame.Rect(220, 373, 60, self.shortcut_length)
         self.shortcut_rounds = 0
         self.path_color = (100, 100, 100)
+        self.base_click_area = pygame.Rect(97, 0, 126, 120)
+        self.base_popup = None
+        self.base_shield = False
         self.scoreboard = Scoreboard(self)
         self.background = pygame.image.load('images/background.bmp')
-        self.menu = Menu(self)
+
+        self.placing_item = None
 
         self.towers = pygame.sprite.Group()
         self.buttons = pygame.sprite.Group()
@@ -57,11 +62,11 @@ class TowerDefense:
         while True:
             self.check_keys()
             if self.game_active == True:
-                self.menu.update()
                 self.towers.update()
                 self.projectiles.update()
                 self.area_effects.update()
                 self.enemies.update()
+                self._update_base_popup()
                 self._check_waves()
             self.update_screen()
             self.clock.tick(60)
@@ -106,6 +111,22 @@ class TowerDefense:
         for button in self.buttons:
             if button.rect.collidepoint(mouse_pos):
                 button.clicked()
+        if self.base_click_area.collidepoint(mouse_pos):
+            self.base_clicked()
+        if self.placing_item != None:
+            self.place_item(mouse_pos)
+
+    def place_item(self, mouse_pos):
+        """Place an item on the ground!"""
+        pass
+
+    def base_clicked(self):
+        """When the base is clicked."""
+        if self.base_popup is None:
+            self.base_popup = Popup(self, self, "Base Shop", (self.base_click_area.centerx, self.base_click_area.bottom + 20), 40, [Button(self, "Base Shield - 500G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 0)])
+        else:
+            self.base_popup.delete()
+            self.base_popup = None
 
 
     def reset(self):
@@ -113,6 +134,7 @@ class TowerDefense:
         self.gold = self.settings.starting_gold
         self.base_health = self.settings.starting_base_health
         self.nextwavetime = int(self.settings.wave_interval * 1.5)
+        self.scoreboard.prep_score()
         self.enemies_to_spawn = 0
         self.next_enemy_types = []
         self.wave = 0
@@ -127,7 +149,36 @@ class TowerDefense:
         self.projectiles.empty()
         self.area_effects.empty()
 
+    def _update_base_popup(self):
+        """Update the base's popup shop."""
+        if self.base_popup is not None:
+            self.base_popup.update()
 
+    def popup_button_clicked(self, button_number):
+        """Do something when the base shop's popup buttons are clicked."""
+        if button_number == 1:
+            if self.gold >= 500 and not self.base_shield:
+                self.base_shield = True
+                self.gold -= 500
+                self.scoreboard.prep_score()
+                self.base_popup.delete()
+                self.base_popup = None
+            elif self.base_shield:
+                self.base_popup.delete()
+                self.base_popup = Popup(self, self, "Already Bought!", (self.base_click_area.centerx, self.base_click_area.centery + 80), 40, [])
+            else:
+                self.base_popup.delete()
+                self.base_popup = Popup(self, self, "Not enough gold!", (self.base_click_area.centerx, self.base_click_area.centery + 80), 40, [])
+        elif button_number == 2:
+            if self.gold >= 100:
+                self.placing_item = "land_mine"
+                self.gold -= 100
+                self.scoreboard.prep_score()
+                self.base_popup.delete()
+                self.base_popup = None
+            else:
+                self.base_popup.delete()
+                self.base_popup = Popup(self.game, self, "Not enough gold!", (self.base_click_area.centerx, self.base_click_area.centery + 80), 40, [])
 
     def place_towers(self):
         """Reset the towers!"""
@@ -159,31 +210,6 @@ class TowerDefense:
         self.shortcut_length += amount
         self.shortcut.bottom = 382
         self.shortcut.height = self.shortcut_length
-
-    def update_screen(self):
-        """Update the screen."""
-        self.screen.blit(self.background, (0, 0))
-
-        for tower in self.towers:
-            tower.draw(self.screen)
-        for button in self.buttons:
-            button.show_button()
-        
-        if self.game_active:
-
-            if self.menu.showing:
-                self.menu.display()
-            self.scoreboard.show_score()
-            self.screen.fill(self.path_color, self.shortcut)
-            for enemy in self.enemies:
-                enemy.draw()
-            self.projectiles.draw(self.screen)
-            self.area_effects.draw(self.screen)
-        if self.base_health <= 0:
-            self.screen.blit(self.you_lose, (0, 0))
-        if not self.game_active:
-            self.start_button.show_button()
-        pygame.display.flip()
 
     def _check_waves(self):
         """Check if a new wave or enemy needs to be spawned."""
@@ -281,6 +307,32 @@ class TowerDefense:
             self.next_enemy_types.pop(0)
         self.enemies_to_spawn -= 1
         self.enemy_interval = self.wave_enemy_interval
+
+    def update_screen(self):
+        """Update the screen."""
+        self.screen.blit(self.background, (0, 0))
+
+        for tower in self.towers:
+            tower.draw(self.screen)
+        for button in self.buttons:
+            button.show_button()
+        
+        if self.game_active:
+            self.scoreboard.show_score()
+            self.screen.fill(self.path_color, self.shortcut)
+            for enemy in self.enemies:
+                enemy.draw()
+            self.projectiles.draw(self.screen)
+            self.area_effects.draw(self.screen)
+            if self.base_shield:
+                self.screen.blit(self.base_shield_image, self.base_click_area)
+            if self.base_popup is not None:
+                self.base_popup.show()
+        if self.base_health <= 0:
+            self.screen.blit(self.you_lose, (0, 0))
+        if not self.game_active:
+            self.start_button.show_button()
+        pygame.display.flip()
 
 if __name__ == '__main__':
     # Make a game instance and run the game
