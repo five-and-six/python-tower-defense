@@ -1,0 +1,480 @@
+from pygame.sprite import Sprite
+import pygame
+from popup import Popup
+from button import Button
+from range import Range
+from projectile import Projectile
+
+class Tower(Sprite):
+    """A tower!"""
+
+    def __init__(self, game, pos = (0, 0), type = "none"):
+        """Initialize the tower."""
+        super().__init__()
+        self.game = game
+        self.settings = game.settings
+        self.group = game.towers
+        self.image = pygame.image.load('images/towers/empty.bmp')
+        self.type = type
+
+        self.rect = self.image.get_rect()
+        self.rect.topleft = pos
+        self.popup = None
+        self.popup_number = 0
+        self.current_cooldown = 0
+        self.health_bar_show_time = 0
+
+        self.level = 1
+        self.damage = 0
+        self.range = 0
+        self.attack_cooldown = 0
+        self.attack_method = "none"
+        self.projectile_speed = 1
+        self.effects = {}
+        self.projectile_hit_effect = None
+        self.health = 9999999
+
+        self.rangerect = Range(self.range, self.range, self.rect.center)
+
+        self.maxhealth = self.health
+        self.pixelsperhealth = (60 / self.maxhealth)
+        self.healthbarbackground = pygame.Rect(self.rect.x, self.rect.y, 60, 10)
+        self.healthbar = pygame.Rect(self.rect.x, self.rect.y, 60 - (self.pixelsperhealth * (self.maxhealth - self.health)), 10)
+        self.healthbarbackgroundcolor = (160, 10, 10)
+        self.healthbarcolor = (255, 10, 10)
+
+
+    def update(self):
+        """Update the tower."""
+        if self.current_cooldown > 0:
+            self.current_cooldown -= 1
+        if self.popup is not None:
+            self.popup.update()
+            if self.health != self.maxhealth:
+                self.health_bar_show_time = 1
+        if len(self.game.enemies) > 0 and self.type != "none":
+            self._search_for_enemies()
+
+    def _search_for_enemies(self):
+        """Search for enemies."""
+        if pygame.sprite.spritecollideany(self.rangerect, self.game.enemies) and self.current_cooldown <= 0:
+            enemy = pygame.sprite.spritecollideany(self.rangerect, self.game.enemies)
+            self._attack(enemy)
+
+    def _attack(self, enemy):
+        """Attack an enemy."""
+        self.current_cooldown = self.attack_cooldown
+        shot = Projectile(self.game, self.damage, enemy, self.effects, self.projectile_speed, self.projectile_hit_effect, self.attack_method, self.rect.center)
+        self.game.projectiles.add(shot)
+
+    def hit(self, damage):
+        """When the tower gets hit."""
+        self.health -= damage
+        if self.health <= 0:
+            self.reset()
+        self.modify_healthbar()
+        self.health_bar_show_time = 300
+
+    def modify_healthbar(self):
+        """Modify the health bar value."""
+        self.healthbar = pygame.Rect(self.rect.x, self.rect.y, 60 - (self.pixelsperhealth * (self.maxhealth - self.health)), 10)
+
+    def set_healthbar(self):
+        """Set the health bar value."""
+        self.maxhealth = self.health
+        self.pixelsperhealth = (60 / self.maxhealth)
+        self.healthbarbackground = pygame.Rect(self.rect.x, self.rect.y, 60, 10)
+        self.healthbar = pygame.Rect(self.rect.x, self.rect.y, 60 - (self.pixelsperhealth * (self.maxhealth - self.health)), 10)
+
+    def clicked(self):
+        """What to do when this tower is clicked."""
+        match self.type:
+            case "none":
+                message = "An empty tower place!"
+                button_message = "Build tower"
+            case "arrow_tower":
+                if self.level == 1:
+                    message = "Arrow Tower - Level 1"
+                    button_message = "Upgrade - 100G"
+                elif self.level == 2:
+                    message = "Arrow Tower - Level 2"
+                    button_message = "Upgrade - 200G"
+            case "fire_tower":
+                if self.level == 1:
+                    message = "Fire Tower - Level 1"
+                    button_message = "Upgrade - 120G"
+                elif self.level == 2:
+                    message = "Fire Tower - Level 2"
+                    button_message = "Upgrade - 240G"
+            case "ice_tower":
+                if self.level == 1:
+                    message = "Ice Tower - Level 1"
+                    button_message = "Upgrade - 150G"
+                elif self.level == 2:
+                    message = "Ice Tower - Level 2"
+                    button_message = "Upgrade - 250G"
+            case "rock_tower":
+                if self.level == 1:
+                    message = "Rock Tower - Level 1"
+                    button_message = "Upgrade - 240G"
+                elif self.level == 2:
+                    message = "Rock Tower - Level 2"
+                    button_message = "Upgrade - 360G"
+        if self.level == 3:
+            message = "Fully Upgraded Tower"
+            button_message = "No More Upgrades!"
+        if self.popup is None:
+            self.popup = Popup(self.game, self, message, (self.rect.centerx, self.rect.centery + 50), 30, [Button(self.game, button_message, (self.rect.centerx, self.rect.centery + 100), 20)])
+        else:
+            self.popup.delete()
+            self.popup_number = 0
+            self.popup = None
+
+    def open_salvage_menu(self):
+        """Open the menu to salvage this tower."""
+        if self.type != "none":
+            if self.popup is not None:
+                self.popup.delete()
+            self.popup = Popup(self.game, self, "Salvage Tower", (self.rect.centerx, self.rect.centery + 50), 30, [Button(self.game, "Salvage", (self.rect.centerx, self.rect.centery + 100), 20)])
+            self.popup_number = -11
+
+    def popup_button_clicked(self, button_number):
+        """When the popup's button is clicked."""
+        self.popup_number += 1
+        if self.popup_number == -10:
+            self.type = "salvaging"
+        if self.type == "none":
+            if self.popup_number == 1:
+                self.popup.delete()
+                self.popup = None
+                self.popup = Popup(self.game, self, "Choose a tower to build", (self.rect.centerx, self.rect.centery + 50), 30, [Button(self.game, "Arrow Tower - 60G", (self.rect.centerx, self.rect.centery + 100), 20, 0), Button(self.game, "Fire Tower - 70G", (self.rect.centerx, self.rect.centery + 200), 20, 25), Button(self.game, "Ice Tower - 100G", (self.rect.centerx, self.rect.centery + 200), 20, 50), Button(self.game, "Rock Tower - 120G", (self.rect.centerx, self.rect.centery + 200), 20, 75)])
+            elif self.popup_number == 2:
+                self.popup.delete()
+                self.popup = None
+
+                # Arrow Tower
+                if button_number == 1:
+                    if self.game.gold >= 60:
+                        self.type = "arrow_tower"
+                        self.level = 1
+                        self.damage = 1
+                        self.health = self.settings.tower_health
+                        self.set_healthbar()
+                        self.range = 600
+                        self.attack_cooldown = 60
+                        self.projectile_speed = 1
+                        self.effects = {}
+                        self.projectile_hit_effect = None
+                        self.rangerect = Range(self.range, self.range, self.rect.center)
+                        self.attack_method = "arrow"
+                        self.image = pygame.image.load('images/towers/arrow_tower_lvl1.bmp')
+                        self.popup_number = 0
+                        self.game.gold -= 60
+                        self.game.scoreboard.prep_score()
+                    else:
+                        self.popup = Popup(self.game, self, "Not enough gold!", (self.rect.centerx, self.rect.centery + 50), 40, [])
+
+                # Fire Tower
+                elif button_number == 2:
+                    if self.game.gold >= 70:
+                        self.type = "fire_tower"
+                        self.level = 1
+                        self.damage = 1
+                        self.health = self.settings.tower_health
+                        self.set_healthbar()
+                        self.range = 600
+                        self.attack_cooldown = 100
+                        self.projectile_speed = 0.7
+                        self.effects = {"fire":60}
+                        self.projectile_hit_effect = None
+                        self.rangerect = Range(self.range, self.range, self.rect.center)
+                        self.attack_method = "fire"
+                        self.image = pygame.image.load('images/towers/fire_tower_lvl1.bmp')
+                        self.popup_number = 0
+                        self.game.gold -= 70
+                        self.game.scoreboard.prep_score()
+                    else:
+                        self.popup = Popup(self.game, self, "Not enough gold!", (self.rect.centerx, self.rect.centery + 50), 40, [])
+
+                # Ice Tower
+                elif button_number == 3:
+                    if self.game.gold >= 100:
+                        self.type = "ice_tower"
+                        self.level = 1
+                        self.damage = 1
+                        self.health = self.settings.tower_health
+                        self.set_healthbar()
+                        self.range = 500
+                        self.attack_cooldown = 120
+                        self.projectile_speed = 0.6
+                        self.effects = {"frozen":40}
+                        self.projectile_hit_effect = None
+                        self.rangerect = Range(self.range, self.range, self.rect.center)
+                        self.attack_method = "ice"
+                        self.image = pygame.image.load('images/towers/ice_tower_lvl1.bmp')
+                        self.popup_number = 0
+                        self.game.gold -= 100
+                        self.game.scoreboard.prep_score()
+                    else:
+                        self.popup = Popup(self.game, self, "Not enough gold!", (self.rect.centerx, self.rect.centery + 50), 40, [])
+
+                # Rock Tower
+                elif button_number == 4:
+                    if self.game.gold >= 120:
+                        self.type = "rock_tower"
+                        self.level = 1
+                        self.damage = 3
+                        self.health = self.settings.tower_health
+                        self.set_healthbar()
+                        self.range = 400
+                        self.attack_cooldown = 240
+                        self.projectile_speed = 0.5
+                        self.effects = {}
+                        self.projectile_hit_effect = None
+                        self.rangerect = Range(self.range, self.range, self.rect.center)
+                        self.attack_method = "rock"
+                        self.image = pygame.image.load('images/towers/rock_tower_lvl1.bmp')
+                        self.popup_number = 0
+                        self.game.gold -= 120
+                        self.game.scoreboard.prep_score()
+                    else:
+                        self.popup = Popup(self.game, self, "Not enough gold!", (self.rect.centerx, self.rect.centery + 50), 40, [])
+
+        elif self.type == "arrow_tower":
+            if button_number == 1:
+                self.popup.delete()
+                self.popup = None
+                # Arrow tower level 2
+                if self.level == 1:
+                    if self.game.gold >= 100:
+                        self.type = "arrow_tower"
+                        self.level = 2
+                        self.damage = 1.25
+                        self.health = self.settings.tower_health * 1.5
+                        self.set_healthbar()
+                        self.range = 800
+                        self.attack_cooldown = 60
+                        self.projectile_speed = 1.2
+                        self.effects = {}
+                        self.projectile_hit_effect = None
+                        self.rangerect = Range(self.range, self.range, self.rect.center)
+                        self.attack_method = "arrow"
+                        self.image = pygame.image.load('images/towers/arrow_tower_lvl2.bmp')
+                        self.popup_number = 0
+                        self.game.gold -= 100
+                        self.game.scoreboard.prep_score()
+                    else:
+                        self.popup = Popup(self.game, self, "Not enough gold!", (self.rect.centerx, self.rect.centery + 50), 40, [])
+
+                # Arrow tower level 3
+                elif self.level == 2:
+                    if self.game.gold >= 200:
+                        self.type = "arrow_tower"
+                        self.level = 3
+                        self.damage = 1.5
+                        self.health = self.settings.tower_health * 2
+                        self.set_healthbar()
+                        self.range = 900
+                        self.attack_cooldown = 50
+                        self.projectile_speed = 1.4
+                        self.effects = {}
+                        self.projectile_hit_effect = None
+                        self.rangerect = Range(self.range, self.range, self.rect.center)
+                        self.attack_method = "arrow"
+                        self.image = pygame.image.load('images/towers/arrow_tower_lvl3.bmp')
+                        self.popup_number = 0
+                        self.game.gold -= 200
+                        self.game.scoreboard.prep_score()
+                    else:
+                        self.popup = Popup(self.game, self, "Not enough gold!", (self.rect.centerx, self.rect.centery + 50), 40, [])
+
+        elif self.type == "fire_tower":
+            if button_number == 1:
+                self.popup.delete()
+                self.popup = None
+                # Fire tower level 2
+                if self.level == 1:
+                    if self.game.gold >= 120:
+                        self.type = "fire_tower"
+                        self.level = 2
+                        self.damage = 1.5
+                        self.health = self.settings.tower_health * 1.5
+                        self.set_healthbar()
+                        self.range = 700
+                        self.attack_cooldown = 100
+                        self.projectile_speed = 0.7
+                        self.effects = {"fire":120}
+                        self.projectile_hit_effect = None
+                        self.rangerect = Range(self.range, self.range, self.rect.center)
+                        self.attack_method = "fire"
+                        self.image = pygame.image.load('images/towers/fire_tower_lvl2.bmp')
+                        self.popup_number = 0
+                        self.game.gold -= 120
+                        self.game.scoreboard.prep_score()
+                    else:
+                        self.popup = Popup(self.game, self, "Not enough gold!", (self.rect.centerx, self.rect.centery + 50), 40, [])
+                # Fire tower level 3
+                elif self.level == 2:
+                    if self.game.gold >= 240:
+                        self.type = "fire_tower"
+                        self.level = 3
+                        self.damage = 1.5
+                        self.health = self.settings.tower_health * 2
+                        self.set_healthbar()
+                        self.range = 750
+                        self.attack_cooldown = 100
+                        self.projectile_speed = 0.8
+                        self.effects = {"fire":120}
+                        self.projectile_hit_effect = "explode"
+                        self.rangerect = Range(self.range, self.range, self.rect.center)
+                        self.attack_method = "fire"
+                        self.image = pygame.image.load('images/towers/fire_tower_lvl3.bmp')
+                        self.popup_number = 0
+                        self.game.gold -= 240
+                        self.game.scoreboard.prep_score()
+                    else:
+                        self.popup = Popup(self.game, self, "Not enough gold!", (self.rect.centerx, self.rect.centery + 50), 40, [])
+
+        elif self.type == "ice_tower":
+            if button_number == 1:
+                self.popup.delete()
+                self.popup = None
+                # Ice tower level 2
+                if self.level == 1:
+                    if self.game.gold >= 150:
+                        self.type = "ice_tower"
+                        self.level = 2
+                        self.damage = 1.25
+                        self.health = self.settings.tower_health * 1.5
+                        self.set_healthbar()
+                        self.range = 600
+                        self.attack_cooldown = 100
+                        self.projectile_speed = 0.7
+                        self.effects = {"frozen":60}
+                        self.projectile_hit_effect = None
+                        self.rangerect = Range(self.range, self.range, self.rect.center)
+                        self.attack_method = "ice"
+                        self.image = pygame.image.load('images/towers/ice_tower_lvl2.bmp')
+                        self.popup_number = 0
+                        self.game.gold -= 150
+                        self.game.scoreboard.prep_score()
+                    else:
+                        self.popup = Popup(self.game, self, "Not enough gold!", (self.rect.centerx, self.rect.centery + 50), 40, [])
+                # Ice tower level 3
+                elif self.level == 2:
+                    if self.game.gold >= 250:
+                        self.type = "ice_tower"
+                        self.level = 3
+                        self.damage = 1.5
+                        self.health = self.settings.tower_health * 2
+                        self.set_healthbar()
+                        self.range = 650
+                        self.attack_cooldown = 100
+                        self.projectile_speed = 0.7
+                        self.effects = {"frozen":120}
+                        self.projectile_hit_effect = None
+                        self.rangerect = Range(self.range, self.range, self.rect.center)
+                        self.attack_method = "ice"
+                        self.image = pygame.image.load('images/towers/ice_tower_lvl3.bmp')
+                        self.popup_number = 0
+                        self.game.gold -= 250
+                        self.game.scoreboard.prep_score()
+                    else:
+                        self.popup = Popup(self.game, self, "Not enough gold!", (self.rect.centerx, self.rect.centery + 50), 40, [])
+
+        elif self.type == "rock_tower":
+            if button_number == 1:
+                self.popup.delete()
+                self.popup = None
+                # Rock tower level 2
+                if self.level == 1:
+                    if self.game.gold >= 240:
+                        self.type = "rock_tower"
+                        self.level = 2
+                        self.damage = 6
+                        self.health = self.settings.tower_health
+                        self.set_healthbar()
+                        self.range = 450
+                        self.attack_cooldown = 360
+                        self.projectile_speed = 1
+                        self.effects = {}
+                        self.projectile_hit_effect = None
+                        self.rangerect = Range(self.range, self.range, self.rect.center)
+                        self.attack_method = "rock"
+                        self.image = pygame.image.load('images/towers/rock_tower_lvl2.bmp')
+                        self.popup_number = 0
+                        self.game.gold -= 240
+                        self.game.scoreboard.prep_score()
+                    else:
+                        self.popup = Popup(self.game, self, "Not enough gold!", (self.rect.centerx, self.rect.centery + 50), 40, [])
+
+                # Rock tower level 2 (Trebuchet)
+                elif self.level == 2:
+                    if self.game.gold >= 360:
+                        self.type = "rock_tower"
+                        self.level = 3
+                        self.damage = 10
+                        self.health = self.settings.tower_health
+                        self.set_healthbar()
+                        self.range = 500
+                        self.attack_cooldown = 300
+                        self.projectile_speed = 1.5
+                        self.effects = {}
+                        self.projectile_hit_effect = None
+                        self.rangerect = Range(self.range, self.range, self.rect.center)
+                        self.attack_method = "rock"
+                        self.image = pygame.image.load('images/towers/rock_tower_lvl3.bmp')
+                        self.popup_number = 0
+                        self.game.gold -= 360
+                        self.game.scoreboard.prep_score()
+                    else:
+                        self.popup = Popup(self.game, self, "Not enough gold!", (self.rect.centerx, self.rect.centery + 50), 40, [])
+
+        # Salvage the tower.
+        elif self.type == "salvaging":
+            if self.level == 1:
+                gold = 30
+            elif self.level == 2:
+                gold = 50
+            elif self.level == 3:
+                gold = 100
+            damagelevel = self.maxhealth - self.health
+            goldearned = gold - ((gold / self.maxhealth) * damagelevel)
+            self.game.gold += int(goldearned)
+            self.game.scoreboard.prep_score()
+            self.popup.delete()
+            self.popup_number = 0
+            self.popup = None
+
+            self.reset()
+
+    def reset(self):
+        """Reset the tower."""
+        self.type = "none"
+        self.image = pygame.image.load('images/towers/empty.bmp')
+        self.level = 1
+        self.damage = 0
+        self.range = 0
+        self.attack_cooldown = 0
+        self.attack_method = "none"
+        self.projectile_speed = 1
+        self.effects = {}
+        self.projectile_hit_effect = None
+        self.health = 1
+        self.set_healthbar()
+        self.rangerect = Range(self.range, self.range, self.rect.center)
+
+
+
+
+    def draw(self, screen):
+        """Draw the blocks."""
+        screen.blit(self.image, self.rect)
+        if self.popup is not None:
+            self.popup.show()
+        if self.health_bar_show_time > 0:
+            self.health_bar_show_time -= 1
+            self.healthbarbackground.topleft = (self.rect.left, self.rect.top - 30)
+            self.healthbar.topleft = (self.rect.left, self.rect.top - 30)
+            screen.fill(self.healthbarbackgroundcolor, self.healthbarbackground)
+            screen.fill(self.healthbarcolor, self.healthbar)
