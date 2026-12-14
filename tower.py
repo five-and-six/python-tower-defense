@@ -130,12 +130,12 @@ class Tower(Sprite):
             self.popup_number = 0
             self.popup = None
 
-    def open_salvage_menu(self):
-        """Open the menu to salvage this tower."""
+    def open_options_menu(self):
+        """Open the menu of options for this tower."""
         if self.type != "none":
             if self.popup is not None:
                 self.popup.delete()
-            self.popup = Popup(self.game, self, "Salvage Tower", (self.rect.centerx, self.rect.centery + 50), 30, [Button(self.game, "Salvage", (self.rect.centerx, self.rect.centery + 100), 20)])
+            self.popup = Popup(self.game, self, "Tower Settings", (self.rect.centerx, self.rect.centery + 50), 30, [Button(self.game, "Salvage", (self.rect.centerx, self.rect.centery + 100), 20)])#, Button(self.game, "Range Settings", (self.rect.centerx, self.rect.centery + 100), 40)])
             self.popup_number = -11
 
     def popup_button_clicked(self, button_number):

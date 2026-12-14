@@ -117,9 +117,9 @@ class Enemy(Sprite):
             case "catapult":
                 self.speed = 0.5
                 self.damage = 3
-                self.health = 12
-                self.value = 70
-                self.arrow_weakness = 0.25
+                self.health = 14
+                self.value = 75
+                self.arrow_weakness = 0.2
                 self.fire_weakness = 2
                 self.ice_weakness = 2
                 self.special_move = "catapult"

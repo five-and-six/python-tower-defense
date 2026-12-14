@@ -86,23 +86,22 @@ class TowerDefense:
                 self._key_unpressed(event)
             elif event.type == pygame.MOUSEBUTTONDOWN:
                 mouse_pos = pygame.mouse.get_pos()
-                self._check_clicks(mouse_pos)
+                if event.button == 1:
+                    self._check_clicks(mouse_pos)
+                elif event.button == 3:
+                    self._check_right_clicks(mouse_pos)
 
     def _key_pressed(self, event):
         """Check when a key is pressed."""
         if event.key == pygame.K_DELETE:
             sys.exit()
-        elif event.key == pygame.K_s:
-            mouse_pos = pygame.mouse.get_pos()
-            for tower in self.towers:
-                if tower.rect.collidepoint(mouse_pos):
-                    tower.open_salvage_menu()
 
     def _key_unpressed(self, event):
         """Check when a key is unpressed."""
         pass
 
     def _check_clicks(self, mouse_pos):
+        """When the player clicks."""
         clicked_something = False
         start_button_clicked = self.start_button.rect.collidepoint(mouse_pos)
         if start_button_clicked and not self.game_active:
@@ -125,6 +124,11 @@ class TowerDefense:
         if self.placing_item != None and not clicked_something:
             self.place_item(mouse_pos)
 
+    def _check_right_clicks(self, mouse_pos):
+        """When the player right clicks."""
+        for tower in self.towers:
+            if tower.rect.collidepoint(mouse_pos):
+                tower.open_options_menu()
 
     def place_item(self, mouse_pos):
         """Place an item on the ground!"""
@@ -158,9 +162,10 @@ class TowerDefense:
         self.enemy_speed_modifier = 1
         self.enemy_item_frequency_multiplier = 1
         for tower in self.towers:
-            tower.popup.delete()
-            tower.popup_number = 0
-            tower.popup = None
+            if tower.popup is not None:
+                tower.popup.delete()
+                tower.popup_number = 0
+                tower.popup = None
         self.place_towers()
         self.enemies.empty()
         self.projectiles.empty()
