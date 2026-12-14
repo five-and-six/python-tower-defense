@@ -26,7 +26,8 @@ class Tower(Sprite):
 
         self.level = 1
         self.damage = 0
-        self.range = 0
+        self.maxrange = 0
+        self.range = self.maxrange
         self.attack_cooldown = 0
         self.attack_method = "none"
         self.projectile_speed = 1
@@ -135,14 +136,19 @@ class Tower(Sprite):
         if self.type != "none":
             if self.popup is not None:
                 self.popup.delete()
-            self.popup = Popup(self.game, self, "Tower Settings", (self.rect.centerx, self.rect.centery + 50), 30, [Button(self.game, "Salvage", (self.rect.centerx, self.rect.centery + 100), 20)])#, Button(self.game, "Range Settings", (self.rect.centerx, self.rect.centery + 100), 40)])
+            self.popup = Popup(self.game, self, "Tower Settings", (self.rect.centerx, self.rect.centery + 50), 30, [Button(self.game, "Salvage", (self.rect.centerx, self.rect.centery + 100), 20), Button(self.game, "Range Settings", (self.rect.centerx, self.rect.centery + 100), 20, 25)])
             self.popup_number = -11
 
     def popup_button_clicked(self, button_number):
         """When the popup's button is clicked."""
         self.popup_number += 1
-        if self.popup_number == -10:
-            self.type = "salvaging"
+        if self.popup_number == -10 or self.popup_number == -9:
+            self._options_menu_button_clicked(button_number)
+        else:
+            self._tower_menu_button_clicked(button_number)
+
+    def _tower_menu_button_clicked(self, button_number):
+        """When the tower menu's button is clicked."""
         if self.type == "none":
             if self.popup_number == 1:
                 self.popup.delete()
@@ -160,7 +166,8 @@ class Tower(Sprite):
                         self.damage = 1
                         self.health = self.settings.tower_health
                         self.set_healthbar()
-                        self.range = 600
+                        self.maxrange = 600
+                        self.range = self.maxrange
                         self.attack_cooldown = 60
                         self.projectile_speed = 1
                         self.effects = {}
@@ -182,7 +189,8 @@ class Tower(Sprite):
                         self.damage = 1
                         self.health = self.settings.tower_health
                         self.set_healthbar()
-                        self.range = 600
+                        self.maxrange = 600
+                        self.range = self.maxrange
                         self.attack_cooldown = 100
                         self.projectile_speed = 0.7
                         self.effects = {"fire":60}
@@ -204,7 +212,8 @@ class Tower(Sprite):
                         self.damage = 1
                         self.health = self.settings.tower_health
                         self.set_healthbar()
-                        self.range = 500
+                        self.maxrange = 500
+                        self.range = self.maxrange
                         self.attack_cooldown = 120
                         self.projectile_speed = 0.6
                         self.effects = {"frozen":40}
@@ -226,7 +235,8 @@ class Tower(Sprite):
                         self.damage = 3
                         self.health = self.settings.tower_health
                         self.set_healthbar()
-                        self.range = 400
+                        self.maxrange = 400
+                        self.range = self.maxrange
                         self.attack_cooldown = 240
                         self.projectile_speed = 0.5
                         self.effects = {}
@@ -252,7 +262,8 @@ class Tower(Sprite):
                         self.damage = 1.25
                         self.health = self.settings.tower_health * 1.5
                         self.set_healthbar()
-                        self.range = 800
+                        self.maxrange = 800
+                        self.range = self.maxrange
                         self.attack_cooldown = 60
                         self.projectile_speed = 1.2
                         self.effects = {}
@@ -274,7 +285,8 @@ class Tower(Sprite):
                         self.damage = 1.5
                         self.health = self.settings.tower_health * 2
                         self.set_healthbar()
-                        self.range = 900
+                        self.maxrange = 900
+                        self.range = self.maxrange
                         self.attack_cooldown = 50
                         self.projectile_speed = 1.4
                         self.effects = {}
@@ -300,7 +312,8 @@ class Tower(Sprite):
                         self.damage = 1.5
                         self.health = self.settings.tower_health * 1.5
                         self.set_healthbar()
-                        self.range = 700
+                        self.maxrange = 700
+                        self.range = self.maxrange
                         self.attack_cooldown = 100
                         self.projectile_speed = 0.7
                         self.effects = {"fire":120}
@@ -321,7 +334,8 @@ class Tower(Sprite):
                         self.damage = 1.5
                         self.health = self.settings.tower_health * 2
                         self.set_healthbar()
-                        self.range = 750
+                        self.maxrange = 750
+                        self.range = self.maxrange
                         self.attack_cooldown = 100
                         self.projectile_speed = 0.8
                         self.effects = {"fire":120}
@@ -347,7 +361,8 @@ class Tower(Sprite):
                         self.damage = 1.25
                         self.health = self.settings.tower_health * 1.5
                         self.set_healthbar()
-                        self.range = 600
+                        self.maxrange = 600
+                        self.range = self.maxrange
                         self.attack_cooldown = 100
                         self.projectile_speed = 0.7
                         self.effects = {"frozen":60}
@@ -368,7 +383,8 @@ class Tower(Sprite):
                         self.damage = 1.5
                         self.health = self.settings.tower_health * 2
                         self.set_healthbar()
-                        self.range = 650
+                        self.maxrange = 650
+                        self.range = self.maxrange
                         self.attack_cooldown = 100
                         self.projectile_speed = 0.7
                         self.effects = {"frozen":120}
@@ -394,7 +410,8 @@ class Tower(Sprite):
                         self.damage = 6
                         self.health = self.settings.tower_health
                         self.set_healthbar()
-                        self.range = 450
+                        self.maxrange = 450
+                        self.range = self.maxrange
                         self.attack_cooldown = 360
                         self.projectile_speed = 1
                         self.effects = {}
@@ -416,7 +433,8 @@ class Tower(Sprite):
                         self.damage = 10
                         self.health = self.settings.tower_health
                         self.set_healthbar()
-                        self.range = 500
+                        self.maxrange = 500
+                        self.range = self.maxrange
                         self.attack_cooldown = 300
                         self.projectile_speed = 1.5
                         self.effects = {}
@@ -447,6 +465,29 @@ class Tower(Sprite):
             self.popup = None
 
             self.reset()
+
+    def _options_menu_button_clicked(self, button_number):
+        """Whne a button in the options menu is clicked."""
+        self.popup.delete()
+        self.popup = None
+        if self.popup_number == -10:
+            if button_number == 1:
+                self.type = "salvaging"
+            elif button_number == 2:
+                self.popup = Popup(self.game, self, "Choose a range", (self.rect.centerx, self.rect.centery + 50), 30, [Button(self.game, "Full Range", (self.rect.centerx, self.rect.centery + 100), 20, 0), Button(self.game, "Half Range", (self.rect.centerx, self.rect.centery + 100), 20, 25), Button(self.game, "Close Range", (self.rect.centerx, self.rect.centery + 100), 20, 50)])
+        elif self.popup_number == -9:
+            if button_number == 1:
+                self.range = self.maxrange
+                self.rangerect = Range(self.range, self.range, self.rect.center)
+            elif button_number == 2:
+                self.range = self.maxrange / 2
+                self.rangerect = Range(self.range, self.range, self.rect.center)
+            elif button_number == 3:
+                self.range = 240
+                self.rangerect = Range(self.range, self.range, self.rect.center)
+            self.popup_number = 0
+
+
 
     def reset(self):
         """Reset the tower."""

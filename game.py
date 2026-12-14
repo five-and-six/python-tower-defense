@@ -25,7 +25,7 @@ class TowerDefense:
         self.start_button = Button(self, "Start", self.screen_rect.center)
         self.gold = self.settings.starting_gold
         self.base_health = self.settings.starting_base_health
-        self.nextwavetime = int(self.settings.wave_interval * 1.5)
+        self.nextwavetime = int(self.settings.wave_interval * 0.5)
         self.enemies_to_spawn = 0
         self.next_enemy_types = []
         self.wave = 0
@@ -133,7 +133,7 @@ class TowerDefense:
     def place_item(self, mouse_pos):
         """Place an item on the ground!"""
         if self.placing_item == "land_mine":
-            trap = Trap(self, 8, {}, "land_mine", mouse_pos)
+            trap = Trap(self, 6, {}, "land_mine", mouse_pos)
             self.traps.add(trap)
         self.placing_item = None
 
@@ -170,6 +170,8 @@ class TowerDefense:
         self.enemies.empty()
         self.projectiles.empty()
         self.area_effects.empty()
+        self.traps.empty()
+        self.change_shortcut_length(-self.shortcut_length)
         self.placing_item = None
 
     def _update_base_popup(self):

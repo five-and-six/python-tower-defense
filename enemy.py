@@ -146,7 +146,8 @@ class Enemy(Sprite):
         if item == "Random":
             randomitem = randint(1, 30)
             if randomitem <= int(2 * self.settings.enemy_item_frequency_multiplier * self.game.enemy_item_frequency_multiplier):
-                item = "shield"
+                if self.type != "catapult":
+                    item = "shield"
             elif randomitem <= int(3 * self.settings.enemy_item_frequency_multiplier * self.game.enemy_item_frequency_multiplier):
                 item = "bubble"
             else:

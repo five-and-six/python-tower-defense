@@ -63,5 +63,5 @@ class Projectile(Sprite):
 
     def _check_offscreen(self):
         """Check if the projectile is offscreen."""
-        if self.rect.left < 0 or self.rect.right > self.game.screen_rect.width or self.rect.top < 0 or self.rect.bottom > self.game.screen_rect.height:
+        if self.rect.right < 0 or self.rect.left > self.game.screen_rect.width or self.rect.bottom < 0 or self.rect.top > self.game.screen_rect.height:
             self.group.remove(self)
