@@ -25,7 +25,7 @@ class TowerDefense:
         self.start_button = Button(self, "Start", self.screen_rect.center)
         self.gold = self.settings.starting_gold
         self.base_health = self.settings.starting_base_health
-        self.nextwavetime = int(self.settings.wave_interval * 0.5)
+        self.nextwavetime = int(self.settings.wave_interval * 1.5)
         self.enemies_to_spawn = 0
         self.next_enemy_types = []
         self.wave = 0
@@ -374,8 +374,9 @@ class TowerDefense:
                 self._show_item_placement()
         if self.base_health <= 0:
             self.screen.blit(self.you_lose, (0, 0))
-            wave_rect = self.wave_image.get_rect()
-            self.game.screen.blit(self.scoreboard.wave_image, wave_rect)
+            wave_rect = self.scoreboard.wave_image.get_rect()
+            wave_rect.center = (self.screen_rect.centerx, self.screen_rect.centery + 200)
+            self.screen.blit(self.scoreboard.wave_image, wave_rect)
         if not self.game_active:
             self.start_button.show_button()
         pygame.display.flip()

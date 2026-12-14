@@ -350,7 +350,7 @@ class Enemy(Sprite):
             if self.game.shortcut_length <= 180:
                 self.game.change_shortcut_length(0.5)
                 self.game.shortcut_rounds = 0
-                self.y -= self.speed / 2
+                self.y -= 0.5
             elif self.rect.top >= 140:
                 self.y -= self.speed
             else:
