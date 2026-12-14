@@ -42,10 +42,13 @@ class TowerDefense:
         self.base_click_area = pygame.Rect(97, 0, 126, 120)
         self.base_popup = None
         self.base_shield = False
-        self.scoreboard = Scoreboard(self)
         self.background = pygame.image.load('images/background.bmp')
         self.item_image = None
         self.item_rect = None
+
+        self.paused_image = pygame.font.SysFont(None, 64).render("Paused", True, (250, 250, 250), self.settings.background_color)
+        self.paused_rect = self.paused_image.get_rect()
+        self.paused_rect.center = self.screen_rect.center
 
         self.placing_item = None
 
@@ -55,6 +58,8 @@ class TowerDefense:
         self.projectiles = pygame.sprite.Group()
         self.area_effects = pygame.sprite.Group()
         self.traps = pygame.sprite.Group()
+
+        self.scoreboard = Scoreboard(self)
 
         #enemy = Enemy(self, "miner", (50, 380))
         #self.enemies.add(enemy)
@@ -95,6 +100,19 @@ class TowerDefense:
         """Check when a key is pressed."""
         if event.key == pygame.K_DELETE:
             sys.exit()
+        elif event.key == pygame.K_p:
+            self.screen.blit(self.paused_image, self.paused_rect)
+            pygame.display.flip()
+            exit = False
+            while not exit:
+                for event in pygame.event.get():
+                    if event.type == pygame.QUIT:
+                        sys.exit()
+                    elif event.type == pygame.KEYDOWN:
+                        if event.key == pygame.K_DELETE:
+                            sys.exit()
+                        elif event.key == pygame.K_p:
+                            exit = True
 
     def _key_unpressed(self, event):
         """Check when a key is unpressed."""
@@ -135,12 +153,15 @@ class TowerDefense:
         if self.placing_item == "land_mine":
             trap = Trap(self, 6, {}, "land_mine", mouse_pos)
             self.traps.add(trap)
+        elif self.placing_item == "spiderweb":
+            trap = Trap(self, 0, {"slowness": 5}, "spiderweb", mouse_pos)
+            self.traps.add(trap)
         self.placing_item = None
 
     def base_clicked(self):
         """When the base is clicked."""
         if self.base_popup is None:
-            self.base_popup = Popup(self, self, "Base Shop", (self.base_click_area.centerx, self.base_click_area.bottom + 20), 40, [Button(self, "Base Shield - 500G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 0),Button(self, "Land Mine - 200G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 25)])
+            self.base_popup = Popup(self, self, "Base Shop", (self.base_click_area.centerx, self.base_click_area.bottom + 20), 40, [Button(self, "Base Shield - 500G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 0), Button(self, "Land Mine - 200G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 25), Button(self, "Spiderweb - 150G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 50)])
         else:
             self.base_popup.delete()
             self.base_popup = None
@@ -200,6 +221,18 @@ class TowerDefense:
                 self.item_image = pygame.image.load(f"images/traps/{self.placing_item}.bmp")
                 self.item_rect = self.item_image.get_rect()
                 self.gold -= 200
+                self.scoreboard.prep_score()
+                self.base_popup.delete()
+                self.base_popup = None
+            else:
+                self.base_popup.delete()
+                self.base_popup = Popup(self, self, "Not enough gold!", (self.base_click_area.centerx, self.base_click_area.centery + 80), 40, [])
+        elif button_number == 3:
+            if self.gold >= 150:
+                self.placing_item = "spiderweb"
+                self.item_image = pygame.image.load(f"images/traps/{self.placing_item}.bmp")
+                self.item_rect = self.item_image.get_rect()
+                self.gold -= 150
                 self.scoreboard.prep_score()
                 self.base_popup.delete()
                 self.base_popup = None
@@ -343,6 +376,7 @@ class TowerDefense:
             self.next_enemy_types.pop(0)
         self.enemies_to_spawn -= 1
         self.enemy_interval = self.wave_enemy_interval
+        self.scoreboard.prep_score()
 
     def _show_item_placement(self):
         """Show the item that you are going to place."""

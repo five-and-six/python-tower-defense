@@ -30,10 +30,15 @@ class Trap(Sprite):
 
     def _hit(self, enemy):
         """When this hits an enemy."""
-        enemy.hit(self.damage, self.effects)
         if self.type == "land_mine":
+            enemy.hit(self.damage, self.effects)
             effect = AreaEffect(self.game, 60, 4, {}, "explosion", self.rect.center)
             self.game.area_effects.add(effect)
+            self.group.remove(self)
+        elif self.type == "spiderweb":
+            if enemy.slowness <= 1:
+                enemy.hit(self.damage, self.effects)
+            if enemy.type == "blaze":
+                self.group.remove(self)
 
         #self.enemies_hit.append(enemy)
-        self.group.remove(self)

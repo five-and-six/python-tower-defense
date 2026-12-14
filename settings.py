@@ -32,3 +32,4 @@ class Settings:
         self.enemy_damage_modifier = 1
         self.enemy_speed_modifier = 1
         self.enemy_item_frequency_multiplier = 1
+        self.slowness_speed_multiplier = 0.25

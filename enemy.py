@@ -128,6 +128,7 @@ class Enemy(Sprite):
         self.damage *= self.damage_modifier
         self.speed *= self.speed_modifier
         self.value *= self.value_modifier
+        self.basespeed = self.speed
 
         self.maxhealth = self.health
         self.pixelsperhealth = (60 / self.maxhealth)
@@ -282,7 +283,10 @@ class Enemy(Sprite):
             if self.poison % 60 == 0:
                 self.hit(1)
         if self.slowness > 0:
+            self.speed = self.basespeed * self.settings.slowness_speed_multiplier
             self.slowness -= 1
+            if self.slowness <= 0:
+                self.speed = self.basespeed
         if self.frozen > 0:
             if self.ice_weakness <= 0:
                 self.frozen = 0
@@ -298,10 +302,10 @@ class Enemy(Sprite):
     def defeated(self):
         """When the enemy gets defeated!"""
         self.game.gold += int(self.value)
-        self.game.scoreboard.prep_score()
-        self.group.remove(self)
         if self.item != None:
             self.group.remove(self.item)
+        self.group.remove(self)
+        self.game.scoreboard.prep_score()
 
     def _hit_base(self):
         """Hit the base!"""
