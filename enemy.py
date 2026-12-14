@@ -4,6 +4,7 @@ from item import Item
 import pygame
 from random import randint
 from range import Range
+from projectile import Projectile
 
 class Enemy(Sprite):
     """An enemy!"""
@@ -22,22 +23,25 @@ class Enemy(Sprite):
         self.screen = game.screen
         self.target = None
         self.not_moving = False
+        self.attack_cooldown = 0
         if type != "random":
             self.type = type
         else:
-            randomtype = randint(1, 20)
-            if randomtype <= 8:
+            randomtype = randint(1, 41)
+            if randomtype <= 16:
                 self.type = "zombie"
-            elif randomtype <= 12:
+            elif randomtype <= 24:
                 self.type = "skeleton"
-            elif randomtype <= 14:
+            elif randomtype <= 28:
                 self.type = "miner"
-            elif randomtype <= 16:
+            elif randomtype <= 32:
                 self.type = "blaze"
-            elif randomtype <= 18:
+            elif randomtype <= 36:
                 self.type = "frozen"
-            elif randomtype <= 19:
+            elif randomtype <= 38:
                 self.type = "digger"
+            elif randomtype <= 39:
+                self.type = "catapult"
             else:
                 self.type = "ninja"
         self.image = pygame.image.load(f'images/enemies/{self.type}.bmp')
@@ -51,6 +55,7 @@ class Enemy(Sprite):
                 self.damage = 1
                 self.health = 5
                 self.value = 10
+                self.arrow_weakness = 1
                 self.fire_weakness = 1
                 self.ice_weakness = 1
                 self.special_move = None
@@ -59,6 +64,7 @@ class Enemy(Sprite):
                 self.damage = 1
                 self.health = 3.5
                 self.value = 10
+                self.arrow_weakness = 1
                 self.fire_weakness = 1
                 self.ice_weakness = 1
                 self.special_move = None
@@ -67,6 +73,7 @@ class Enemy(Sprite):
                 self.damage = 1
                 self.health = 7
                 self.value = 50
+                self.arrow_weakness = 1
                 self.fire_weakness = 1
                 self.ice_weakness = 1
                 self.special_move = "mine"
@@ -75,6 +82,7 @@ class Enemy(Sprite):
                 self.damage = 1
                 self.health = 7
                 self.value = 50
+                self.arrow_weakness = 1
                 self.fire_weakness = 1
                 self.ice_weakness = 1
                 self.special_move = "dig"
@@ -83,6 +91,7 @@ class Enemy(Sprite):
                 self.damage = 1
                 self.health = 1
                 self.value = 70
+                self.arrow_weakness = 1
                 self.fire_weakness = 1
                 self.ice_weakness = 1
                 self.special_move = None
@@ -91,6 +100,7 @@ class Enemy(Sprite):
                 self.damage = 1
                 self.health = 6
                 self.value = 35
+                self.arrow_weakness = 1
                 self.fire_weakness = -1
                 self.ice_weakness = 2
                 self.special_move = None
@@ -99,9 +109,19 @@ class Enemy(Sprite):
                 self.damage = 1
                 self.health = 8
                 self.value = 35
+                self.arrow_weakness = 1
                 self.fire_weakness = 1.5
                 self.ice_weakness = 0
                 self.special_move = None
+            case "catapult":
+                self.speed = 0.5
+                self.damage = 3
+                self.health = 12
+                self.value = 70
+                self.arrow_weakness = 0.25
+                self.fire_weakness = 2
+                self.ice_weakness = 2
+                self.special_move = "catapult"
 
         self.health *= self.health_modifier
         self.damage *= self.damage_modifier
@@ -152,6 +172,8 @@ class Enemy(Sprite):
             self._miner_attack()
         elif self.special_move == "dig" and not self.frozen > 0:
             self._digger_attack()
+        elif self.special_move == "catapult" and not self.frozen > 0:
+            self._catapult_attack()
 
         if self.item != None:
             self.item.update()
@@ -213,7 +235,9 @@ class Enemy(Sprite):
 
     def hit(self, damage, effects = {}, damage_type = "arrow"):
         """When the enemy gets hit."""
-        if damage_type == "fire":
+        if damage_type == "arrow":
+            modifier = self.arrow_weakness
+        elif damage_type == "fire":
             modifier = self.fire_weakness
         elif damage_type == "ice":
             modifier = self.ice_weakness
@@ -328,6 +352,19 @@ class Enemy(Sprite):
                 self.not_moving = False
                 self.movement_phase = 8
             self.rect.y = self.y
+
+    def _catapult_attack(self):
+        """Attack a tower by shooting it with a giant rock! (Only used if this enemy is a catapult.)"""
+        if self.attack_cooldown == 0:
+            attackrange = Range(180, 180, self.rect.center)
+            if pygame.sprite.spritecollideany(attackrange, self.towers):
+                tower = pygame.sprite.spritecollideany(attackrange, self.towers)
+                if tower.type != "none":
+                    projectile = Projectile(self.game, 3, tower, {}, 1, None, "rock", self.rect.center)
+                    self.game.projectiles.add(projectile)
+                    self.attack_cooldown = 300
+        else:
+            self.attack_cooldown -= 1
     
     def draw(self):
         """Draw the enemy on the screen."""

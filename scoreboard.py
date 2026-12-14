@@ -12,6 +12,7 @@ class Scoreboard:
         self.gold_text_color = (120, 20, 20)
         self.health_text_color = (250, 40, 40)
         self.nextwave_text_color = (80, 80, 80)
+        self.wave_text_color = (200, 110, 110)
         self.font = pygame.font.SysFont(None, 48)
         #self.health_font = pygame.font.SysFont(None, 24)
         self.prep_score()
@@ -27,6 +28,9 @@ class Scoreboard:
         nextwave_str = f"{str(int(self.game.nextwavetime / 60))}"
         self.nextwave_image = self.font.render(nextwave_str, True, self.nextwave_text_color, self.game.settings.background_color)
 
+        wave_str = f"Wave {str(int(self.game.wave + 1))}"
+        self.wave_image = self.font.render(wave_str, True, self.wave_text_color, self.game.settings.background_color)
+
         # Display the information at the top right of the screen.
 
         self.gold_rect = self.gold_image.get_rect()
@@ -40,9 +44,14 @@ class Scoreboard:
         self.nextwave_rect = self.nextwave_image.get_rect()
         self.nextwave_rect.left = self.nextwave_rect.left + 20
         self.nextwave_rect.top = 300
+
+        self.wave_rect = self.wave_image.get_rect()
+        self.wave_rect.left = self.wave_rect.left + 10
+        self.wave_rect.top = 485
         
     def show_score(self):
         """Show the scores on the screen."""
         self.game.screen.blit(self.gold_image, self.gold_rect)
         self.game.screen.blit(self.health_image, self.health_rect)
         self.game.screen.blit(self.nextwave_image, self.nextwave_rect)
+        self.game.screen.blit(self.wave_image, self.wave_rect)

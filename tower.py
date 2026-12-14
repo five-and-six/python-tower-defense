@@ -67,7 +67,7 @@ class Tower(Sprite):
         shot = Projectile(self.game, self.damage, enemy, self.effects, self.projectile_speed, self.projectile_hit_effect, self.attack_method, self.rect.center)
         self.game.projectiles.add(shot)
 
-    def hit(self, damage):
+    def hit(self, damage, effects = {}, damage_type = "rock"):
         """When the tower gets hit."""
         self.health -= damage
         if self.health <= 0:
@@ -462,6 +462,7 @@ class Tower(Sprite):
         self.projectile_hit_effect = None
         self.health = 1
         self.set_healthbar()
+        self.health_bar_show_time = 0
         self.rangerect = Range(self.range, self.range, self.rect.center)
 
 

@@ -1,0 +1,39 @@
+from pygame.sprite import Sprite
+from area_effect import AreaEffect
+import pygame
+
+class Trap(Sprite):
+    """A trap!"""
+
+    def __init__(self, game, damage, effects = {"fire":0,"poison":0,"slowness":0}, image = "land_mine", centerpos = (50, 380)):
+        """Initialize the enemy."""
+        super().__init__()
+        self.game = game
+        self.effects = effects
+        self.group = game.traps
+        self.enemies = game.enemies
+        self.image = pygame.image.load(f'images/traps/{image}.bmp')
+        self.type = image
+
+        self.rect = self.image.get_rect()
+        self.rect.center = centerpos
+        self.damage = damage
+        self.enemies_hit = []
+
+
+    def update(self):
+        """Update the area effect."""
+        if pygame.sprite.spritecollideany(self, self.enemies):
+            for enemy in pygame.sprite.spritecollide(self, self.enemies, False):
+                #if not enemy in self.enemies_hit:
+                self._hit(enemy)
+
+    def _hit(self, enemy):
+        """When this hits an enemy."""
+        enemy.hit(self.damage, self.effects)
+        if self.type == "land_mine":
+            effect = AreaEffect(self.game, 60, 3, {}, "explosion", self.rect.center)
+            self.game.area_effects.add(effect)
+
+        #self.enemies_hit.append(enemy)
+        self.group.remove(self)
