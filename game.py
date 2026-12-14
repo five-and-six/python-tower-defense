@@ -374,6 +374,8 @@ class TowerDefense:
                 self._show_item_placement()
         if self.base_health <= 0:
             self.screen.blit(self.you_lose, (0, 0))
+            wave_rect = self.wave_image.get_rect()
+            self.game.screen.blit(self.scoreboard.wave_image, wave_rect)
         if not self.game_active:
             self.start_button.show_button()
         pygame.display.flip()

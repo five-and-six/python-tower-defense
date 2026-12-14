@@ -448,34 +448,35 @@ class Tower(Sprite):
                     else:
                         self.popup = Popup(self.game, self, "Not enough gold!", (self.rect.centerx, self.rect.centery + 50), 40, [])
 
-        # Salvage the tower.
-        elif self.type == "salvaging":
-            if self.level == 1:
-                gold = 30
-            elif self.level == 2:
-                gold = 50
-            elif self.level == 3:
-                gold = 100
-            damagelevel = self.maxhealth - self.health
-            goldearned = gold - ((gold / self.maxhealth) * damagelevel)
-            self.game.gold += int(goldearned)
-            self.game.scoreboard.prep_score()
-            self.popup.delete()
-            self.popup_number = 0
-            self.popup = None
-
-            self.reset()
+    def salvage(self):
+        """Salvage the tower."""
+        if self.level == 1:
+            gold = 30
+        elif self.level == 2:
+            gold = 50
+        elif self.level == 3:
+            gold = 100
+        damagelevel = self.maxhealth - self.health
+        goldearned = gold - ((gold / self.maxhealth) * damagelevel)
+        self.game.gold += int(goldearned)
+        self.game.scoreboard.prep_score()
+        self.popup.delete()
+        self.popup_number = 0
+        self.popup = None
+        self.reset()
 
     def _options_menu_button_clicked(self, button_number):
         """Whne a button in the options menu is clicked."""
-        self.popup.delete()
-        self.popup = None
         if self.popup_number == -10:
             if button_number == 1:
-                self.type = "salvaging"
+                self.salvage()
             elif button_number == 2:
+                self.popup.delete()
+                self.popup = None
                 self.popup = Popup(self.game, self, "Choose a range", (self.rect.centerx, self.rect.centery + 50), 30, [Button(self.game, "Full Range", (self.rect.centerx, self.rect.centery + 100), 20, 0), Button(self.game, "Half Range", (self.rect.centerx, self.rect.centery + 100), 20, 25), Button(self.game, "Close Range", (self.rect.centerx, self.rect.centery + 100), 20, 50)])
         elif self.popup_number == -9:
+            self.popup.delete()
+            self.popup = None
             if button_number == 1:
                 self.range = self.maxrange
                 self.rangerect = Range(self.range, self.range, self.rect.center)
