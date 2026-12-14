@@ -129,7 +129,7 @@ class TowerDefense:
     def place_item(self, mouse_pos):
         """Place an item on the ground!"""
         if self.placing_item == "land_mine":
-            trap = Trap(self, 4, {}, "land_mine", mouse_pos)
+            trap = Trap(self, 8, {}, "land_mine", mouse_pos)
             self.traps.add(trap)
         self.placing_item = None
 
@@ -157,6 +157,10 @@ class TowerDefense:
         self.enemy_value_modifier = 1
         self.enemy_speed_modifier = 1
         self.enemy_item_frequency_multiplier = 1
+        for tower in self.towers:
+            tower.popup.delete()
+            tower.popup_number = 0
+            tower.popup = None
         self.place_towers()
         self.enemies.empty()
         self.projectiles.empty()

@@ -1,5 +1,6 @@
 from pygame.sprite import Sprite
 from pygame.rect import Rect
+from random import randint
 import pygame
 
 class Item(Sprite):
@@ -16,6 +17,7 @@ class Item(Sprite):
         self.type = type
         self.projectiles = projectiles
         self.owner = owner
+        self.duration = randint(120, 300)
 
         self.rect = self.image.get_rect()
         self.rect.midright = owner.rect.midleft
@@ -26,10 +28,17 @@ class Item(Sprite):
 
     def update(self):
         """Update the enemy."""
-        if self.owner.x_direction == "left":
-            self.rect.midright = self.owner.rect.midleft
-        elif self.owner.x_direction == "right":
-            self.rect.midleft = self.owner.rect.midright
+        if self.type == "shield":
+            if self.owner.x_direction == "left":
+                self.rect.midright = self.owner.rect.midleft
+            elif self.owner.x_direction == "right":
+                self.rect.midleft = self.owner.rect.midright
+        elif self.type == "bubble":
+            self.rect.center = self.owner.rect.center
+            self.duration -= 1
+            if self.duration <= 0:
+                self.owner.item = None
+
         projectiles = pygame.sprite.spritecollide(self, self.projectiles, True)
         for projectile in projectiles:
             if projectile.damage >= 10:

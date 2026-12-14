@@ -77,6 +77,7 @@ class Enemy(Sprite):
                 self.fire_weakness = 1
                 self.ice_weakness = 1
                 self.special_move = "mine"
+                self.mine_cooldown_multiplier = (randint(7, 10) / 10)
             case "digger":
                 self.speed = 1
                 self.damage = 1
@@ -143,9 +144,11 @@ class Enemy(Sprite):
         self.x_direction = "right"
 
         if item == "Random":
-            randomitem = randint(1, 10)
-            if randomitem <= int(1 * self.settings.enemy_item_frequency_multiplier * self.game.enemy_item_frequency_multiplier):
+            randomitem = randint(1, 30)
+            if randomitem <= int(2 * self.settings.enemy_item_frequency_multiplier * self.game.enemy_item_frequency_multiplier):
                 item = "shield"
+            elif randomitem <= int(3 * self.settings.enemy_item_frequency_multiplier * self.game.enemy_item_frequency_multiplier):
+                item = "bubble"
             else:
                 item = None
             
@@ -333,7 +336,7 @@ class Enemy(Sprite):
             else:
                 if not self.stunned > 0:
                     self.target.hit(self.damage)
-                    self.stunned = 120
+                    self.stunned = 120 * self.mine_cooldown_multiplier
                     if self.target.health <= 0:
                         self.defeated()
 

@@ -32,7 +32,7 @@ class Trap(Sprite):
         """When this hits an enemy."""
         enemy.hit(self.damage, self.effects)
         if self.type == "land_mine":
-            effect = AreaEffect(self.game, 60, 3, {}, "explosion", self.rect.center)
+            effect = AreaEffect(self.game, 60, 4, {}, "explosion", self.rect.center)
             self.game.area_effects.add(effect)
 
         #self.enemies_hit.append(enemy)
