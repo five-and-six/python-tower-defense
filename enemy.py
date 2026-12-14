@@ -154,6 +154,8 @@ class Enemy(Sprite):
                 item = None
             
         if item != None:
+            if item == "Random":
+                item = "shield"
             self.item = Item(game.projectiles, self, item)
         else:
             self.item = item
