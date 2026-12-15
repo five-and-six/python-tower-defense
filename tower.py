@@ -53,6 +53,8 @@ class Tower(Sprite):
             self.popup.update()
             if self.health != self.maxhealth:
                 self.health_bar_show_time = 1
+        if self.game.placing_item == "heal_tower":
+            self.health_bar_show_time = 1
         if len(self.game.enemies) > 0 and self.type != "none":
             self._search_for_enemies()
 

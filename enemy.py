@@ -343,7 +343,7 @@ class Enemy(Sprite):
             else:
                 if not self.stunned > 0:
                     self.target.hit(self.damage)
-                    self.stunned = 120 * self.mine_cooldown_multiplier
+                    self.stunned = 120 * self.mine_cooldown_multiplier / self.speed
                     if self.target.health <= 0:
                         self.defeated()
 

@@ -157,6 +157,9 @@ class TowerDefense:
         elif self.placing_item == "spiderweb":
             trap = Trap(self, 0, {"slowness": 5}, "spiderweb", mouse_pos)
             self.traps.add(trap)
+        elif self.placing_item == "heal_tower":
+            trap = Trap(self, 0, 0, "heal_tower", mouse_pos)
+            self.traps.add(trap)
         self.placing_item = None
 
     def base_clicked(self):
@@ -209,7 +212,7 @@ class TowerDefense:
                 self.base_popup.delete()
                 self.base_popup_number = 1
                 self.base_popup = None
-                self.base_popup = Popup(self, self, "Items", (self.base_click_area.centerx, self.base_click_area.bottom + 20), 40, [Button(self, "Land Mine - 200G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 0), Button(self, "Spiderweb - 150G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 25)])
+                self.base_popup = Popup(self, self, "Items", (self.base_click_area.centerx, self.base_click_area.bottom + 20), 40, [Button(self, "Land Mine - 200G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 0), Button(self, "Spiderweb - 150G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 25), Button(self, "Heal Tower - 200G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 50)])
             elif button_number == 2:
                 self.base_popup.delete()
                 self.base_popup_number = -10
@@ -236,6 +239,20 @@ class TowerDefense:
                     self.item_image = pygame.image.load(f"images/traps/{self.placing_item}.bmp")
                     self.item_rect = self.item_image.get_rect()
                     self.gold -= 150
+                    self.scoreboard.prep_score()
+                    self.base_popup.delete()
+                    self.base_popup_number = 0
+                    self.base_popup = None
+                else:
+                    self.base_popup.delete()
+                    self.base_popup_number = 0
+                    self.base_popup = Popup(self, self, "Not enough gold!", (self.base_click_area.centerx, self.base_click_area.centery + 80), 40, [])
+            elif button_number == 3:
+                if self.gold >= 200:
+                    self.placing_item = "heal_tower"
+                    self.item_image = pygame.image.load(f"images/traps/{self.placing_item}.bmp")
+                    self.item_rect = self.item_image.get_rect()
+                    self.gold -= 200
                     self.scoreboard.prep_score()
                     self.base_popup.delete()
                     self.base_popup_number = 0
@@ -328,7 +345,7 @@ class TowerDefense:
             case 1:
                 self.enemies_to_spawn = 3
                 self.wave_enemy_interval = 50
-                self.next_enemy_types = ["zombie"]
+                self.next_enemy_types = ["miner"]
             case 2:
                 self.enemies_to_spawn = 4
                 self.wave_enemy_interval = 50

@@ -8,7 +8,7 @@ class Settings:
         self.background_color = (50, 50, 50)
 
         # Game settings
-        self.starting_gold = 1800
+        self.starting_gold = 180
         self.starting_base_health = 1
         self.wave_interval = 600
         self.enemy_interval = 80 # (This isn't used)

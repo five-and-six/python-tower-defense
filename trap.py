@@ -23,10 +23,13 @@ class Trap(Sprite):
 
     def update(self):
         """Update the area effect."""
-        if pygame.sprite.spritecollideany(self, self.enemies):
-            for enemy in pygame.sprite.spritecollide(self, self.enemies, False):
-                #if not enemy in self.enemies_hit:
-                self._hit(enemy)
+        if self.type != "heal_tower":
+            if pygame.sprite.spritecollideany(self, self.enemies):
+                for enemy in pygame.sprite.spritecollide(self, self.enemies, False):
+                    #if not enemy in self.enemies_hit:
+                    self._hit(enemy)
+        else:
+            self.heal_towers()
 
     def _hit(self, enemy):
         """When this hits an enemy."""
@@ -42,3 +45,9 @@ class Trap(Sprite):
                 self.group.remove(self)
 
         #self.enemies_hit.append(enemy)
+
+    def heal_towers(self):
+        """Heal the tower in this item's range. (Only used if this item is a tower healer.)"""
+        for tower in pygame.sprite.spritecollide(self, self.game.towers, False):
+            tower.health = tower.maxhealth
+        self.group.remove(self)
