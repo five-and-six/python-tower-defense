@@ -44,7 +44,7 @@ class Enemy(Sprite):
                 self.type = "catapult"
             else:
                 self.type = "ninja"
-        self.image = pygame.image.load(f'images/enemies/{self.type}.bmp')
+        self.image = pygame.transform.flip(pygame.image.load(f'images/enemies/{self.type}.bmp'), True, False)
         self.fire_image = pygame.image.load(f'images/effects/fire.bmp')
         self.frozen_image = pygame.image.load(f'images/effects/frozen.bmp')
 
@@ -109,7 +109,7 @@ class Enemy(Sprite):
                 self.speed = 1
                 self.damage = 1
                 self.health = 8
-                self.value = 35
+                self.value = 20
                 self.arrow_weakness = 1
                 self.fire_weakness = 1.5
                 self.ice_weakness = 0
@@ -190,7 +190,7 @@ class Enemy(Sprite):
         match self.movement_phase:
             case 0:
                 self.x += self.speed
-                if self.x >= 225:
+                if self.x >= 220:
                     self.movement_phase = 1
                     self.x_direction = "right"
             case 1:
@@ -204,9 +204,10 @@ class Enemy(Sprite):
                         self.movement_phase = 8
             case 2:
                 self.x += self.speed
-                if self.x >= 1075:
+                if self.x >= 1072:
                     self.movement_phase = 3
                     self.x_direction = "left"
+                    self.image = pygame.image.load(f'images/enemies/{self.type}.bmp')
             case 3:
                 self.y -= self.speed
                 if self.y <= 130:

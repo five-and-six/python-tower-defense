@@ -26,6 +26,7 @@ class TowerDefense:
         self.gold = self.settings.starting_gold
         self.base_health = self.settings.starting_base_health
         self.nextwavetime = int(self.settings.wave_interval * 1.5)
+        self.fastforwarding_wave_wait = False
         self.enemies_to_spawn = 0
         self.next_enemy_types = []
         self.wave = 0
@@ -114,10 +115,14 @@ class TowerDefense:
                             sys.exit()
                         elif event.key == pygame.K_p:
                             exit = True
+        elif event.key == pygame.K_LSHIFT:
+            self.fastforwarding_wave_wait = True
 
     def _key_unpressed(self, event):
         """Check when a key is unpressed."""
-        pass
+        if event.key == pygame.K_LSHIFT:
+            self.fastforwarding_wave_wait = False
+
 
     def _check_clicks(self, mouse_pos):
         """When the player clicks."""
@@ -165,7 +170,9 @@ class TowerDefense:
     def base_clicked(self):
         """When the base is clicked."""
         if self.base_popup is None:
-            self.base_popup = Popup(self, self, "Base Shop", (self.base_click_area.centerx, self.base_click_area.bottom + 20), 40, [Button(self, "Items", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 0), Button(self, "Upgrades", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 25)])
+            button1 = Button(self, "Items", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 0)
+            button2 = Button(self, "Upgrades", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 25)
+            self.base_popup = Popup(self, self, "Base Shop", (self.base_click_area.centerx, self.base_click_area.bottom + 20), 40, [button1, button2])
         else:
             self.base_popup.delete()
             self.base_popup_number = 0
@@ -212,7 +219,10 @@ class TowerDefense:
                 self.base_popup.delete()
                 self.base_popup_number = 1
                 self.base_popup = None
-                self.base_popup = Popup(self, self, "Items", (self.base_click_area.centerx, self.base_click_area.bottom + 20), 40, [Button(self, "Land Mine - 200G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 0), Button(self, "Spiderweb - 150G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 25), Button(self, "Heal Tower - 200G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 50)])
+                button1 = Button(self, "Land Mine - 200G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 0)
+                button2 = Button(self, "Spiderweb - 150G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 25)
+                button3 = Button(self, "Heal Tower - 150G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 50)
+                self.base_popup = Popup(self, self, "Items", (self.base_click_area.centerx, self.base_click_area.bottom + 20), 40, [button1, button2, button3])
             elif button_number == 2:
                 self.base_popup.delete()
                 self.base_popup_number = -10
@@ -248,11 +258,11 @@ class TowerDefense:
                     self.base_popup_number = 0
                     self.base_popup = Popup(self, self, "Not enough gold!", (self.base_click_area.centerx, self.base_click_area.centery + 80), 40, [])
             elif button_number == 3:
-                if self.gold >= 200:
+                if self.gold >= 150:
                     self.placing_item = "heal_tower"
                     self.item_image = pygame.image.load(f"images/traps/{self.placing_item}.bmp")
                     self.item_rect = self.item_image.get_rect()
-                    self.gold -= 200
+                    self.gold -= 150
                     self.scoreboard.prep_score()
                     self.base_popup.delete()
                     self.base_popup_number = 0
@@ -317,8 +327,11 @@ class TowerDefense:
         if len(self.enemies) == 0 and self.enemies_to_spawn <= 0:
             if self.shortcut_length > 0 and self.shortcut_rounds >= self.settings.shortcut_rounds:
                 self.change_shortcut_length(-((180 / self.settings.wave_interval) / self.settings.rounds_to_clear_shortcut))
-            self.nextwavetime -= 1
-            if self.nextwavetime % 60 == 0:
+            if not self.fastforwarding_wave_wait:
+                self.nextwavetime -= 1
+            else:
+                self.nextwavetime -= 2
+            if self.nextwavetime % 60 == 0 or (self.nextwavetime - 1) % 60 == 0:
                 self.scoreboard.prep_score()
             if self.nextwavetime <= 0:
                 if self.shortcut_length > 0:
@@ -345,7 +358,7 @@ class TowerDefense:
             case 1:
                 self.enemies_to_spawn = 3
                 self.wave_enemy_interval = 50
-                self.next_enemy_types = ["miner"]
+                self.next_enemy_types = ["zombie"]
             case 2:
                 self.enemies_to_spawn = 4
                 self.wave_enemy_interval = 50
