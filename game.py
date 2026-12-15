@@ -41,6 +41,7 @@ class TowerDefense:
         self.path_color = (100, 100, 100)
         self.base_click_area = pygame.Rect(97, 0, 126, 120)
         self.base_popup = None
+        self.base_popup_number = 0
         self.base_shield = False
         self.background = pygame.image.load('images/background.bmp')
         self.item_image = None
@@ -161,9 +162,10 @@ class TowerDefense:
     def base_clicked(self):
         """When the base is clicked."""
         if self.base_popup is None:
-            self.base_popup = Popup(self, self, "Base Shop", (self.base_click_area.centerx, self.base_click_area.bottom + 20), 40, [Button(self, "Base Shield - 500G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 0), Button(self, "Land Mine - 200G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 25), Button(self, "Spiderweb - 150G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 50)])
+            self.base_popup = Popup(self, self, "Base Shop", (self.base_click_area.centerx, self.base_click_area.bottom + 20), 40, [Button(self, "Items", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 0), Button(self, "Upgrades", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 25)])
         else:
             self.base_popup.delete()
+            self.base_popup_number = 0
             self.base_popup = None
 
 
@@ -202,43 +204,63 @@ class TowerDefense:
 
     def popup_button_clicked(self, button_number):
         """Do something when the base shop's popup buttons are clicked."""
-        if button_number == 1:
-            if self.gold >= 500 and not self.base_shield:
-                self.base_shield = True
-                self.gold -= 500
-                self.scoreboard.prep_score()
+        if self.base_popup_number == 0:
+            if button_number == 1:
                 self.base_popup.delete()
+                self.base_popup_number = 1
                 self.base_popup = None
-            elif self.base_shield:
+                self.base_popup = Popup(self, self, "Items", (self.base_click_area.centerx, self.base_click_area.bottom + 20), 40, [Button(self, "Land Mine - 200G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 0), Button(self, "Spiderweb - 150G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 25)])
+            elif button_number == 2:
                 self.base_popup.delete()
-                self.base_popup = Popup(self, self, "Already Bought!", (self.base_click_area.centerx, self.base_click_area.centery + 80), 40, [])
-            else:
-                self.base_popup.delete()
-                self.base_popup = Popup(self, self, "Not enough gold!", (self.base_click_area.centerx, self.base_click_area.centery + 80), 40, [])
-        elif button_number == 2:
-            if self.gold >= 200:
-                self.placing_item = "land_mine"
-                self.item_image = pygame.image.load(f"images/traps/{self.placing_item}.bmp")
-                self.item_rect = self.item_image.get_rect()
-                self.gold -= 200
-                self.scoreboard.prep_score()
-                self.base_popup.delete()
+                self.base_popup_number = -10
                 self.base_popup = None
-            else:
-                self.base_popup.delete()
-                self.base_popup = Popup(self, self, "Not enough gold!", (self.base_click_area.centerx, self.base_click_area.centery + 80), 40, [])
-        elif button_number == 3:
-            if self.gold >= 150:
-                self.placing_item = "spiderweb"
-                self.item_image = pygame.image.load(f"images/traps/{self.placing_item}.bmp")
-                self.item_rect = self.item_image.get_rect()
-                self.gold -= 150
-                self.scoreboard.prep_score()
-                self.base_popup.delete()
-                self.base_popup = None
-            else:
-                self.base_popup.delete()
-                self.base_popup = Popup(self, self, "Not enough gold!", (self.base_click_area.centerx, self.base_click_area.centery + 80), 40, [])
+                self.base_popup = Popup(self, self, "Upgrades", (self.base_click_area.centerx, self.base_click_area.bottom + 20), 40, [Button(self, "Base Shield - 500G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 0)])
+        elif self.base_popup_number == 1:
+            if button_number == 1:
+                if self.gold >= 200:
+                    self.placing_item = "land_mine"
+                    self.item_image = pygame.image.load(f"images/traps/{self.placing_item}.bmp")
+                    self.item_rect = self.item_image.get_rect()
+                    self.gold -= 200
+                    self.scoreboard.prep_score()
+                    self.base_popup.delete()
+                    self.base_popup_number = 0
+                    self.base_popup = None
+                else:
+                    self.base_popup.delete()
+                    self.base_popup_number = 0
+                    self.base_popup = Popup(self, self, "Not enough gold!", (self.base_click_area.centerx, self.base_click_area.centery + 80), 40, [])
+            elif button_number == 2:
+                if self.gold >= 150:
+                    self.placing_item = "spiderweb"
+                    self.item_image = pygame.image.load(f"images/traps/{self.placing_item}.bmp")
+                    self.item_rect = self.item_image.get_rect()
+                    self.gold -= 150
+                    self.scoreboard.prep_score()
+                    self.base_popup.delete()
+                    self.base_popup_number = 0
+                    self.base_popup = None
+                else:
+                    self.base_popup.delete()
+                    self.base_popup_number = 0
+                    self.base_popup = Popup(self, self, "Not enough gold!", (self.base_click_area.centerx, self.base_click_area.centery + 80), 40, [])
+        elif self.base_popup_number == -10:
+            if button_number == 1:
+                if self.gold >= 500 and not self.base_shield:
+                    self.base_shield = True
+                    self.gold -= 500
+                    self.scoreboard.prep_score()
+                    self.base_popup.delete()
+                    self.base_popup_number = 0
+                    self.base_popup = None
+                elif self.base_shield:
+                    self.base_popup.delete()
+                    self.base_popup_number = 0
+                    self.base_popup = Popup(self, self, "Already Bought!", (self.base_click_area.centerx, self.base_click_area.centery + 80), 40, [])
+                else:
+                    self.base_popup.delete()
+                    self.base_popup_number = 0
+                    self.base_popup = Popup(self, self, "Not enough gold!", (self.base_click_area.centerx, self.base_click_area.centery + 80), 40, [])
 
     def place_towers(self):
         """Reset the towers!"""
