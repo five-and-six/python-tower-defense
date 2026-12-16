@@ -124,7 +124,8 @@ class Tower(Sprite):
                     message = "Rock Tower - Level 2"
                     button_message = "Upgrade - 360G"
         if self.level == 3:
-            message = "Fully Upgraded Tower"
+            tower_title = self.type.replace('_',' ').title()
+            message = f"{tower_title} - Level 3"
             button_message = "No More Upgrades!"
         if self.popup is None:
             self.popup = Popup(self.game, self, message, (self.rect.centerx, self.rect.centery + 50), 30, [Button(self.game, button_message, (self.rect.centerx, self.rect.centery + 100), 20)])
