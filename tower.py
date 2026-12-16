@@ -506,6 +506,10 @@ class Tower(Sprite):
         self.effects = {}
         self.projectile_hit_effect = None
         self.health = 1
+        if self.popup is not None:
+            self.popup.delete()
+            self.popup = None
+            self.popup_number = 0
         self.set_healthbar()
         self.health_bar_show_time = 0
         self.rangerect = Range(self.range, self.range, self.rect.center)

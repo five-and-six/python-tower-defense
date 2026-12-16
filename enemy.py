@@ -355,9 +355,13 @@ class Enemy(Sprite):
                 self.not_moving = True
         else:
             if self.game.shortcut_length <= 180:
-                self.game.change_shortcut_length(0.5)
                 self.game.shortcut_rounds = 0
-                self.y -= 0.5
+                if not self.slowness > 0:
+                    self.game.change_shortcut_length(0.5)
+                    self.y -= 0.5
+                else:
+                    self.game.change_shortcut_length(0.25)
+                    self.y -= 0.25
             elif self.rect.top >= 140:
                 self.y -= self.speed
             else:

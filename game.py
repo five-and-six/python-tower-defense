@@ -381,7 +381,7 @@ class TowerDefense:
                 self.next_enemy_types = ["miner"]
             case 7:
                 self.enemies_to_spawn = 1
-                self.wave_enemy_interval = 1
+                self.wave_enemy_interval = 30
                 self.next_enemy_types = ["ninja"]
             case 8:
                 self.enemies_to_spawn = 12
@@ -402,13 +402,13 @@ class TowerDefense:
             case 12:
                 self.enemies_to_spawn = 26
                 self.wave_enemy_interval = 60
-                self.next_enemy_types = ["zombie","zombie","zombie","digger","zombie","zombie","zombie","zombie","zombie","zombie","zombie","skeleton","skeleton","skeleton","skeleton","skeleton","skeleton","skeleton","skeleton","miner","miner","blaze","blaze","frozen","frozen","ninja"]
+                self.next_enemy_types = ["zombie","zombie","zombie","digger","zombie","zombie","zombie","zombie","zombie","zombie","zombie","skeleton","skeleton","skeleton","skeleton","skeleton","skeleton","skeleton","skeleton","miner","miner","blaze","blaze","frozen","frozen","ninja","random"]
                 self.enemy_value_modifier = 0.25
                 self.enemy_speed_modifier = 1.25
             case 13:
                 self.enemies_to_spawn = 4
                 self.wave_enemy_interval = 60
-                self.next_enemy_types = ["miner","digger","ninja","catapult"]
+                self.next_enemy_types = ["miner","digger","ninja","catapult","random"]
         if self.wave > 13:
             self.enemy_health_modifier += self.settings.enemy_health_modifier_addition_amount
             self.enemy_speed_modifier += self.settings.enemy_speed_modifier_addition_amount
@@ -421,6 +421,9 @@ class TowerDefense:
             else:
                 self.wave_enemy_interval = 30
             self.next_enemy_types = ["random"]
+        self.enemies_to_spawn = int(self.enemies_to_spawn * self.settings.enemy_amount_modifier)
+        if self.enemies_to_spawn <= 0:
+            self.enemies_to_spawn = 1
 
         enemy = Enemy(self, self.next_enemy_types[0])
         self.enemies.add(enemy)
