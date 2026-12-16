@@ -27,20 +27,20 @@ class Enemy(Sprite):
         if type != "random":
             self.type = type
         else:
-            randomtype = randint(1, 41)
-            if randomtype <= 16:
+            randomtype = randint(1, 81)
+            if randomtype <= 32:
                 self.type = "zombie"
-            elif randomtype <= 24:
+            elif randomtype <= 48:
                 self.type = "skeleton"
-            elif randomtype <= 28:
+            elif randomtype <= 56:
                 self.type = "miner"
-            elif randomtype <= 32:
+            elif randomtype <= 64:
                 self.type = "blaze"
-            elif randomtype <= 36:
+            elif randomtype <= 72:
                 self.type = "frozen"
-            elif randomtype <= 38:
+            elif randomtype <= 75:
                 self.type = "digger"
-            elif randomtype <= 39:
+            elif randomtype <= 77:
                 self.type = "catapult"
             else:
                 self.type = "ninja"
@@ -81,9 +81,9 @@ class Enemy(Sprite):
             case "digger":
                 self.speed = 1
                 self.damage = 1
-                self.health = 7
-                self.value = 50
-                self.arrow_weakness = 1
+                self.health = 6
+                self.value = 60
+                self.arrow_weakness = 1.25
                 self.fire_weakness = 1
                 self.ice_weakness = 1
                 self.special_move = "dig"
