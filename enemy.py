@@ -23,6 +23,7 @@ class Enemy(Sprite):
         self.screen = game.screen
         self.target = None
         self.not_moving = False
+        self.dead = False
         self.attack_cooldown = 0
         if type != "random":
             self.type = type
@@ -270,7 +271,8 @@ class Enemy(Sprite):
             except KeyError:
                 pass
         if self.health <= 0:
-            self.defeated()
+            if not self.dead:
+                self.defeated()
         self.modify_healthbar()
 
     def _resolve_effects(self):
@@ -303,6 +305,7 @@ class Enemy(Sprite):
     def defeated(self):
         """When the enemy gets defeated!"""
         self.game.gold += int(self.value)
+        self.dead = True
         if self.item != None:
             self.group.remove(self.item)
         self.group.remove(self)
