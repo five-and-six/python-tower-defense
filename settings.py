@@ -3,6 +3,7 @@ class Settings:
 
     def __init__(self):
         """Initialize the settings."""
+        self.web = True
         # Screen settings
         self.screen_width = 1200
         self.screen_height = 840

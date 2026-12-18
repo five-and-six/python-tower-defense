@@ -55,6 +55,7 @@ class TowerDefense:
         self.paused_image = pygame.font.SysFont(None, 64).render("Paused", True, (250, 250, 250), self.settings.background_color)
         self.paused_rect = self.paused_image.get_rect()
         self.paused_rect.center = self.screen_rect.center
+        self.paused = False
 
         self.placing_item = None
 
@@ -81,22 +82,23 @@ class TowerDefense:
         """Run the game."""
         #while True:
         self.check_keys()
-        if self.game_active == True:
-            self.towers.update()
-            self.projectiles.update()
-            self.area_effects.update()
-            self.enemies.update()
-            self.traps.update()
-            self._update_base_popup()
-            self._check_waves()
-        self.update_screen()
+        if not self.paused:
+            if self.game_active:
+                self.towers.update()
+                self.projectiles.update()
+                self.area_effects.update()
+                self.enemies.update()
+                self.traps.update()
+                self._update_base_popup()
+                self._check_waves()
+            self.update_screen()
         self.clock.tick(60)
 
     def check_keys(self):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                #sys.exit()
-                pass
+                if not self.settings.web:
+                    sys.exit()
             elif event.type == pygame.KEYDOWN:
                 self._key_pressed(event)
             elif event.type == pygame.KEYUP:
@@ -111,22 +113,15 @@ class TowerDefense:
     def _key_pressed(self, event):
         """Check when a key is pressed."""
         if event.key == pygame.K_DELETE:
-            sys.exit()
+            if not self.settings.web:
+                sys.exit()
         elif event.key == pygame.K_p:
-            self.screen.blit(self.paused_image, self.paused_rect)
-            pygame.display.flip()
-            exit = False
-            while not exit:
-                for event in pygame.event.get():
-                    if event.type == pygame.QUIT:
-                        #sys.exit()
-                        pass
-                    elif event.type == pygame.KEYDOWN:
-                        if event.key == pygame.K_DELETE:
-                            #sys.exit()
-                            pass
-                        elif event.key == pygame.K_p:
-                            exit = True
+            if not self.paused:
+                self.paused = True
+                self.screen.blit(self.paused_image, self.paused_rect)
+                pygame.display.flip()
+            else:
+                self.paused = False
         elif event.key == pygame.K_LSHIFT:
             self.fastforwarding_wave_wait = True
 
