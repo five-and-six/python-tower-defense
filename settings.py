@@ -14,7 +14,7 @@ class Settings:
         self.difficulty = "normal"
 
         if self.difficulty == "normal":
-            self.starting_gold = 180
+            self.starting_gold = 181
             self.starting_base_health = 1
             self.wave_interval = 600
             self.enemy_interval = 80 # (This isn't used, but keep it here)
