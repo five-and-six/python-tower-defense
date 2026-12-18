@@ -7,6 +7,7 @@ from tower import Tower
 from enemy import Enemy
 from popup import Popup
 from trap import Trap
+import asyncio
 
 class TowerDefense:
     """A recreation of the Tower Defense game!"""
@@ -67,26 +68,32 @@ class TowerDefense:
         #self.enemies.add(enemy)
 
         self.game_active = False
+        #self.game_active = True
+        #if self.base_health <= 0:
+        #    self.reset()
+        #else:
+        #    self.place_towers()
 
     def run_game(self):
         """Run the game."""
-        while True:
-            self.check_keys()
-            if self.game_active == True:
-                self.towers.update()
-                self.projectiles.update()
-                self.area_effects.update()
-                self.enemies.update()
-                self.traps.update()
-                self._update_base_popup()
-                self._check_waves()
-            self.update_screen()
-            self.clock.tick(60)
+        #while True:
+        self.check_keys()
+        if self.game_active == True:
+            self.towers.update()
+            self.projectiles.update()
+            self.area_effects.update()
+            self.enemies.update()
+            self.traps.update()
+            self._update_base_popup()
+            self._check_waves()
+        self.update_screen()
+        self.clock.tick(60)
 
     def check_keys(self):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                sys.exit()
+                #sys.exit()
+                pass
             elif event.type == pygame.KEYDOWN:
                 self._key_pressed(event)
             elif event.type == pygame.KEYUP:
@@ -109,10 +116,12 @@ class TowerDefense:
             while not exit:
                 for event in pygame.event.get():
                     if event.type == pygame.QUIT:
-                        sys.exit()
+                        #sys.exit()
+                        pass
                     elif event.type == pygame.KEYDOWN:
                         if event.key == pygame.K_DELETE:
-                            sys.exit()
+                            #sys.exit()
+                            pass
                         elif event.key == pygame.K_p:
                             exit = True
         elif event.key == pygame.K_LSHIFT:
@@ -470,7 +479,10 @@ class TowerDefense:
             self.start_button.show_button()
         pygame.display.flip()
 
-if __name__ == '__main__':
-    # Make a game instance and run the game
+async def main():
     game = TowerDefense()
-    game.run_game()
+    while True:
+        game.run_game()
+        await asyncio.sleep(0)  # This line is critical; ensure you keep the sleep time at 0
+
+asyncio.run(main())
