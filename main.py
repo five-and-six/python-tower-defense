@@ -21,6 +21,9 @@ class TowerDefense:
         pygame.display.set_caption("Tower Defense")
         self.you_lose = pygame.image.load('images/you_lose.bmp')
         self.base_shield_image = pygame.image.load('images/base_shield.bmp')
+        self.land_mine_image = pygame.image.load('images/traps/land_mine.bmp')
+        self.spiderweb_image = pygame.image.load('images/traps/spiderweb.bmp')
+        self.heal_tower_image = pygame.image.load('images/traps/heal_tower.bmp')
         self.screen_rect = self.screen.get_rect()
         self.screen_size = (self.settings.screen_width, self.settings.screen_height)
         self.start_button = Button(self, "Start", self.screen_rect.center)
@@ -236,13 +239,13 @@ class TowerDefense:
                 self.base_popup.delete()
                 self.base_popup_number = -10
                 self.base_popup = None
-                self.base_popup = Popup(self, self, "Upgrades", (self.base_click_area.centerx, self.base_click_area.bottom + 20), 40, [Button(self, "Base Shield - 500G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 0)])
+                self.base_popup = Popup(self, self, "Upgrades", (self.base_click_area.centerx, self.base_click_area.bottom + 20), 40, [Button(self, "Base Shield - 250G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 0)])
         elif self.base_popup_number == 1:
             if button_number == 1:
                 if self.gold >= 200:
                     self.placing_item = "land_mine"
-                    self.item_image = pygame.image.load(f"images/traps/{self.placing_item}.bmp")
-                    self.item_rect = self.item_image.get_rect()
+                    self.item_image = self.land_mine_image
+                    self.item_rect = self.land_mine_image.get_rect()
                     self.gold -= 200
                     self.scoreboard.prep_score()
                     self.base_popup.delete()
@@ -255,7 +258,7 @@ class TowerDefense:
             elif button_number == 2:
                 if self.gold >= 150:
                     self.placing_item = "spiderweb"
-                    self.item_image = pygame.image.load(f"images/traps/{self.placing_item}.bmp")
+                    self.item_image = self.spiderweb_image
                     self.item_rect = self.item_image.get_rect()
                     self.gold -= 150
                     self.scoreboard.prep_score()
@@ -269,7 +272,7 @@ class TowerDefense:
             elif button_number == 3:
                 if self.gold >= 150:
                     self.placing_item = "heal_tower"
-                    self.item_image = pygame.image.load(f"images/traps/{self.placing_item}.bmp")
+                    self.item_image = self.heal_tower_image
                     self.item_rect = self.item_image.get_rect()
                     self.gold -= 150
                     self.scoreboard.prep_score()
@@ -282,9 +285,9 @@ class TowerDefense:
                     self.base_popup = Popup(self, self, "Not enough gold!", (self.base_click_area.centerx, self.base_click_area.centery + 80), 40, [])
         elif self.base_popup_number == -10:
             if button_number == 1:
-                if self.gold >= 500 and not self.base_shield:
+                if self.gold >= 250 and not self.base_shield:
                     self.base_shield = True
-                    self.gold -= 500
+                    self.gold -= 250
                     self.scoreboard.prep_score()
                     self.base_popup.delete()
                     self.base_popup_number = 0
@@ -412,7 +415,7 @@ class TowerDefense:
                 self.enemies_to_spawn = 26
                 self.wave_enemy_interval = 60
                 self.next_enemy_types = ["zombie","zombie","zombie","digger","zombie","zombie","zombie","zombie","zombie","zombie","zombie","skeleton","skeleton","skeleton","skeleton","skeleton","skeleton","skeleton","skeleton","miner","miner","blaze","blaze","frozen","frozen","ninja","random"]
-                self.enemy_value_modifier = 0.25
+                self.enemy_value_modifier = 0.75
                 self.enemy_speed_modifier = 1.25
             case 13:
                 self.enemies_to_spawn = 4
@@ -425,8 +428,10 @@ class TowerDefense:
             self.enemies_to_spawn = 15 + self.wave
             if self.wave <= 20:
                 self.wave_enemy_interval = 60
+                self.enemy_value_modifier = 0.5
             elif self.wave <= 30:
                 self.wave_enemy_interval = 40
+                self.enemy_value_modifier = 0.25
             else:
                 self.wave_enemy_interval = 30
             self.next_enemy_types = ["random"]
