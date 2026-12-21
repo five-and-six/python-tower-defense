@@ -55,7 +55,7 @@ class TowerDefense:
         self.paused_image = pygame.font.SysFont(None, 64).render("Paused", True, (250, 250, 250), self.settings.background_color)
         self.paused_rect = self.paused_image.get_rect()
         self.paused_rect.center = self.screen_rect.center
-        self.meep = False
+        self.paused = False
 
         self.placing_item = None
 
@@ -116,10 +116,10 @@ class TowerDefense:
             if not self.settings.web:
                 sys.exit()
         elif event.key == pygame.K_p:
-            if not self.paused:
-                self.meep = True
+            if not self.nothing:
+                self.nothing = True
             else:
-                self.meep = False
+                self.nothing = False
         elif event.key == pygame.K_LSHIFT:
             self.fastforwarding_wave_wait = True
 
