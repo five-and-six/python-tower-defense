@@ -82,16 +82,16 @@ class TowerDefense:
         """Run the game."""
         #while True:
         self.check_keys()
-        if not self.paused:
-            if self.game_active:
-                self.towers.update()
-                self.projectiles.update()
-                self.area_effects.update()
-                self.enemies.update()
-                self.traps.update()
-                self._update_base_popup()
-                self._check_waves()
-            self.update_screen()
+        #if not self.paused:
+        if self.game_active:
+            self.towers.update()
+            self.projectiles.update()
+            self.area_effects.update()
+            self.enemies.update()
+            self.traps.update()
+            self._update_base_popup()
+            self._check_waves()
+        self.update_screen()
         self.clock.tick(60)
 
     def check_keys(self):
@@ -478,6 +478,8 @@ class TowerDefense:
             self.screen.blit(self.scoreboard.wave_image, wave_rect)
         if not self.game_active:
             self.start_button.show_button()
+        if self.paused:
+            self.screen.blit(self.paused_image, self.paused_rect)
         pygame.display.flip()
 
 async def main():
