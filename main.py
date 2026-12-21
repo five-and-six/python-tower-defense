@@ -118,8 +118,6 @@ class TowerDefense:
         elif event.key == pygame.K_p:
             if not self.paused:
                 self.paused = True
-                #self.screen.blit(self.paused_image, self.paused_rect)
-                #pygame.display.flip()
             else:
                 self.paused = False
         elif event.key == pygame.K_LSHIFT:
