@@ -453,13 +453,14 @@ class TowerDefense:
 
         for tower in self.towers:
             tower.draw(self.screen)
+        if self.game_active:
+            self.traps.draw(self.screen)
         for button in self.buttons:
             button.show_button()
         
         if self.game_active:
             self.scoreboard.show_score()
             self.screen.fill(self.path_color, self.shortcut)
-            self.traps.draw(self.screen)
             for enemy in self.enemies:
                 enemy.draw()
             self.projectiles.draw(self.screen)
