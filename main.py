@@ -52,7 +52,7 @@ class TowerDefense:
         self.item_image = None
         self.item_rect = None
 
-        self.paused_image = pygame.font.SysFont(None, 64).render("Paused!", True, (250, 250, 250), self.settings.background_color)
+        self.paused_image = pygame.font.SysFont(None, 64).render("PAUSED", True, (250, 250, 250), self.settings.background_color)
         self.paused_rect = self.paused_image.get_rect()
         self.paused_rect.center = self.screen_rect.center
         self.paused = False
