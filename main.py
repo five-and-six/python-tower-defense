@@ -116,12 +116,13 @@ class TowerDefense:
             if not self.settings.web:
                 sys.exit()
         elif event.key == pygame.K_p:
-            if not self.paused:
-                self.paused = True
-                #self.screen.blit(self.paused_image, self.paused_rect)
-                #pygame.display.flip()
-            else:
-                self.paused = False
+            #if not self.paused:
+            #    self.paused = True
+            #    self.screen.blit(self.paused_image, self.paused_rect)
+            #    pygame.display.flip()
+            #else:
+            #    self.paused = False
+            pass
         elif event.key == pygame.K_LSHIFT:
             self.fastforwarding_wave_wait = True
 
