@@ -29,7 +29,7 @@ class TowerDefense:
         self.start_button = Button(self, "Start", self.screen_rect.center)
         self.gold = self.settings.starting_gold
         self.base_health = self.settings.starting_base_health
-        self.nextwavetime = int(self.settings.wave_interval * 1.5)
+        self.nextwavetime = int(self.settings.wave_interval * 15)
         self.fastforwarding_wave_wait = False
         self.enemies_to_spawn = 0
         self.next_enemy_types = []
@@ -52,11 +52,10 @@ class TowerDefense:
         self.item_image = None
         self.item_rect = None
 
-        self.paused_image = pygame.font.SysFont(None, 64).render("PAUSED", True, (250, 250, 250), self.settings.background_color)
+        self.paused_image = pygame.font.SysFont(None, 64).render("Paused", True, (250, 250, 250), self.settings.background_color)
         self.paused_rect = self.paused_image.get_rect()
         self.paused_rect.center = self.screen_rect.center
         self.paused = False
-        self.nothing = False
 
         self.placing_item = None
 
@@ -84,7 +83,7 @@ class TowerDefense:
         #while True:
         self.check_keys()
         #if not self.paused:
-        if self.game_active:
+        if self.game_active and not self.paused:
             self.towers.update()
             self.projectiles.update()
             self.area_effects.update()
@@ -117,10 +116,10 @@ class TowerDefense:
             if not self.settings.web:
                 sys.exit()
         elif event.key == pygame.K_p:
-            if not self.nothing:
-                self.nothing = True
+            if not self.paused:
+                self.paused = True
             else:
-                self.nothing = False
+                self.paused = False
         elif event.key == pygame.K_LSHIFT:
             self.fastforwarding_wave_wait = True
 
@@ -477,8 +476,8 @@ class TowerDefense:
             self.screen.blit(self.scoreboard.wave_image, wave_rect)
         if not self.game_active:
             self.start_button.show_button()
-        #if self.paused:
-        #    self.screen.blit(self.paused_image, self.paused_rect)
+        if self.paused:
+            self.screen.blit(self.paused_image, self.paused_rect)
         pygame.display.flip()
 
 async def main():
