@@ -21,15 +21,15 @@ class TowerDefense:
         pygame.display.set_caption("Tower Defense")
         self.you_lose = pygame.image.load('images/you_lose.bmp')
         self.base_shield_image = pygame.image.load('images/base_shield.bmp')
-        #self.land_mine_image = pygame.image.load("images/traps/land_mine.png")
-        #self.spiderweb_image = pygame.image.load("images/traps/spiderweb.png")
-        #self.heal_tower_image = pygame.image.load("images/traps/heal_tower.png")
+        self.land_mine_image = pygame.image.load('images/traps/land_mine.bmp')
+        self.spiderweb_image = pygame.image.load('images/traps/spiderweb.bmp')
+        self.heal_tower_image = pygame.image.load('images/traps/heal_tower.bmp')
         self.screen_rect = self.screen.get_rect()
         self.screen_size = (self.settings.screen_width, self.settings.screen_height)
         self.start_button = Button(self, "Start", self.screen_rect.center)
         self.gold = self.settings.starting_gold
         self.base_health = self.settings.starting_base_health
-        self.nextwavetime = int(self.settings.wave_interval * 1.5)
+        self.nextwavetime = int(self.settings.wave_interval * 15)
         self.fastforwarding_wave_wait = False
         self.enemies_to_spawn = 0
         self.next_enemy_types = []
@@ -55,6 +55,7 @@ class TowerDefense:
         self.paused_image = pygame.font.SysFont(None, 64).render("Paused", True, (250, 250, 250), self.settings.background_color)
         self.paused_rect = self.paused_image.get_rect()
         self.paused_rect.center = self.screen_rect.center
+        self.paused = False
 
         self.placing_item = None
 
@@ -81,7 +82,8 @@ class TowerDefense:
         """Run the game."""
         #while True:
         self.check_keys()
-        if self.game_active == True:
+        #if not self.paused:
+        if self.game_active and not self.paused:
             self.towers.update()
             self.projectiles.update()
             self.area_effects.update()
@@ -95,8 +97,8 @@ class TowerDefense:
     def check_keys(self):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                #sys.exit()
-                pass
+                if not self.settings.web:
+                    sys.exit()
             elif event.type == pygame.KEYDOWN:
                 self._key_pressed(event)
             elif event.type == pygame.KEYUP:
@@ -111,22 +113,13 @@ class TowerDefense:
     def _key_pressed(self, event):
         """Check when a key is pressed."""
         if event.key == pygame.K_DELETE:
-            sys.exit()
+            if not self.settings.web:
+                sys.exit()
         elif event.key == pygame.K_p:
-            self.screen.blit(self.paused_image, self.paused_rect)
-            pygame.display.flip()
-            exit = False
-            while not exit:
-                for event in pygame.event.get():
-                    if event.type == pygame.QUIT:
-                        #sys.exit()
-                        pass
-                    elif event.type == pygame.KEYDOWN:
-                        if event.key == pygame.K_DELETE:
-                            #sys.exit()
-                            pass
-                        elif event.key == pygame.K_p:
-                            exit = True
+            if not self.paused:
+                self.paused = True
+            else:
+                self.paused = False
         elif event.key == pygame.K_LSHIFT:
             self.fastforwarding_wave_wait = True
 
@@ -458,13 +451,14 @@ class TowerDefense:
 
         for tower in self.towers:
             tower.draw(self.screen)
+        if self.game_active:
+            self.traps.draw(self.screen)
         for button in self.buttons:
             button.show_button()
         
         if self.game_active:
             self.scoreboard.show_score()
             self.screen.fill(self.path_color, self.shortcut)
-            self.traps.draw(self.screen)
             for enemy in self.enemies:
                 enemy.draw()
             self.projectiles.draw(self.screen)
@@ -482,6 +476,8 @@ class TowerDefense:
             self.screen.blit(self.scoreboard.wave_image, wave_rect)
         if not self.game_active:
             self.start_button.show_button()
+        if self.paused:
+            self.screen.blit(self.paused_image, self.paused_rect)
         pygame.display.flip()
 
 async def main():
