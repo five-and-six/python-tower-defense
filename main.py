@@ -56,6 +56,7 @@ class TowerDefense:
         self.paused_rect = self.paused_image.get_rect()
         self.paused_rect.center = self.screen_rect.center
         self.paused = False
+        self.nothing = False
 
         self.placing_item = None
 
