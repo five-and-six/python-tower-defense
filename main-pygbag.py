@@ -29,7 +29,7 @@ class TowerDefense:
         self.start_button = Button(self, "Start", self.screen_rect.center)
         self.gold = self.settings.starting_gold
         self.base_health = self.settings.starting_base_health
-        self.nextwavetime = int(self.settings.wave_interval * 15)
+        self.nextwavetime = int(self.settings.wave_interval * 1.5)
         self.fastforwarding_wave_wait = False
         self.enemies_to_spawn = 0
         self.next_enemy_types = []
