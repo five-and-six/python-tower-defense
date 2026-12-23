@@ -50,6 +50,7 @@ class TowerDefense:
         self.base_popup_number = 0
         self.base_shield = False
         self.new_tower_cost = 500 # This is len(self.towers) * 50
+        self.heal_tower_cost = 150
         self.background = pygame.image.load('images/background.bmp')
         self.item_image = None
         self.item_rect = None
@@ -237,7 +238,7 @@ class TowerDefense:
                 self.base_popup = None
                 button1 = Button(self, "Land Mine - 200G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 0)
                 button2 = Button(self, "Spiderweb - 150G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 25)
-                button3 = Button(self, "Heal Tower - 150G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 50)
+                button3 = Button(self, f"Heal Tower - {self.heal_tower_cost}G", (self.base_click_area.centerx, self.base_click_area.centery + 80), 20, 50)
                 self.base_popup = Popup(self, self, "Items", (self.base_click_area.centerx, self.base_click_area.bottom + 20), 40, [button1, button2, button3])
             elif button_number == 2:
                 self.base_popup.delete()
@@ -276,11 +277,12 @@ class TowerDefense:
                     self.base_popup_number = 0
                     self.base_popup = Popup(self, self, "Not enough gold!", (self.base_click_area.centerx, self.base_click_area.centery + 80), 40, [])
             elif button_number == 3:
-                if self.gold >= 150:
+                if self.gold >= self.heal_tower_cost:
                     self.placing_item = "heal_tower"
                     self.item_image = self.heal_tower_image
                     self.item_rect = self.item_image.get_rect()
-                    self.gold -= 150
+                    self.gold -= self.heal_tower_cost
+                    self.heal_tower_cost += 50
                     self.scoreboard.prep_score()
                     self.base_popup.delete()
                     self.base_popup_number = 0
@@ -464,6 +466,8 @@ class TowerDefense:
             self.next_enemy_types.pop(0)
         self.enemies_to_spawn -= 1
         self.enemy_interval = self.wave_enemy_interval
+        if self.heal_tower_cost > 150:
+            self.heal_tower_cost -= 10
         self.scoreboard.prep_score()
 
     def _show_item_placement(self):

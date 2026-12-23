@@ -82,9 +82,8 @@ class Tower(Sprite):
         if self.type != "none":
             self.health -= damage
             if self.health <= 0:
-                if not self.placed:
-                    self.reset()
-                else:
+                self.reset()
+                if self.placed:
                     self.group.remove(self)
             self.modify_healthbar()
             self.health_bar_show_time = 300
