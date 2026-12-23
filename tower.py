@@ -56,8 +56,14 @@ class Tower(Sprite):
                 self.health_bar_show_time = 1
         if self.game.placing_item == "heal_tower":
             self.health_bar_show_time = 1
-        if len(self.game.enemies) > 0 and self.type != "none":
-            self._search_for_enemies()
+        if self.type != "none":
+            if not self.type == "mining_tower":
+                if len(self.game.enemies) > 0:
+                    self._search_for_enemies()
+            elif self.type == "mining_tower":
+                if self.game.time_active % 60 == 0:
+                    self.game.gold += 1 * self.level
+                    self.game.scoreboard.prep_score()
 
     def _search_for_enemies(self):
         """Search for enemies."""
@@ -127,6 +133,13 @@ class Tower(Sprite):
                 elif self.level == 2:
                     message = "Rock Tower - Level 2"
                     button_message = "Upgrade - 240G"
+            case "mining_tower":
+                if self.level == 1:
+                    message = "Mining Tower - Level 1"
+                    button_message = "Upgrade - 200G"
+                elif self.level == 2:
+                    message = "Mining Tower - Level 2"
+                    button_message = "Upgrade - 250G"
         if self.level == 3:
             tower_title = self.type.replace('_',' ').title()
             message = f"{tower_title} - Level 3"
@@ -143,7 +156,12 @@ class Tower(Sprite):
         if self.type != "none":
             if self.popup is not None:
                 self.popup.delete()
-            self.popup = Popup(self.game, self, "Tower Settings", (self.rect.centerx, self.rect.centery + 50), 30, [Button(self.game, "Salvage", (self.rect.centerx, self.rect.centery + 100), 20), Button(self.game, "Range Settings", (self.rect.centerx, self.rect.centery + 100), 20, 25)])
+            button1 = Button(self.game, "Salvage", (self.rect.centerx, self.rect.centery + 100), 20)
+            button2 = Button(self.game, "Range Settings", (self.rect.centerx, self.rect.centery + 100), 20, 25)
+            if self.type == "mining_tower":
+                self.popup = Popup(self.game, self, "Tower Settings", (self.rect.centerx, self.rect.centery + 50), 30, [button1])
+            else:
+                self.popup = Popup(self.game, self, "Tower Settings", (self.rect.centerx, self.rect.centery + 50), 30, [button1, button2])
             self.popup_number = -11
 
     def popup_button_clicked(self, button_number):
@@ -160,7 +178,12 @@ class Tower(Sprite):
             if self.popup_number == 1:
                 self.popup.delete()
                 self.popup = None
-                self.popup = Popup(self.game, self, "Choose a tower to build", (self.rect.centerx, self.rect.centery + 50), 30, [Button(self.game, "Arrow Tower - 60G", (self.rect.centerx, self.rect.centery + 100), 20, 0), Button(self.game, "Fire Tower - 70G", (self.rect.centerx, self.rect.centery + 200), 20, 25), Button(self.game, "Ice Tower - 100G", (self.rect.centerx, self.rect.centery + 200), 20, 50), Button(self.game, "Rock Tower - 120G", (self.rect.centerx, self.rect.centery + 200), 20, 75)])
+                button1 = Button(self.game, "Arrow Tower - 60G", (self.rect.centerx, self.rect.centery + 100), 20, 0)
+                button2 = Button(self.game, "Fire Tower - 70G", (self.rect.centerx, self.rect.centery + 200), 20, 25)
+                button3 = Button(self.game, "Ice Tower - 100G", (self.rect.centerx, self.rect.centery + 200), 20, 50)
+                button4 = Button(self.game, "Rock Tower - 120G", (self.rect.centerx, self.rect.centery + 200), 20, 75)
+                button5 = Button(self.game, "Mining Tower - 150G", (self.rect.centerx, self.rect.centery + 200), 20, 100)
+                self.popup = Popup(self.game, self, "Choose a tower to build", (self.rect.centerx, self.rect.centery + 50), 30, [button1, button2, button3, button4, button5])
             elif self.popup_number == 2:
                 self.popup.delete()
                 self.popup = None
@@ -253,6 +276,29 @@ class Tower(Sprite):
                         self.image = pygame.image.load('images/towers/rock_tower_lvl1.bmp')
                         self.popup_number = 0
                         self.game.gold -= 120
+                        self.game.scoreboard.prep_score()
+                    else:
+                        self.popup = Popup(self.game, self, "Not enough gold!", (self.rect.centerx, self.rect.centery + 50), 40, [])
+
+                # Mining Tower
+                elif button_number == 5:
+                    if self.game.gold >= 150:
+                        self.type = "mining_tower"
+                        self.level = 1
+                        self.damage = 0
+                        self.health = self.settings.tower_health / 3
+                        self.set_healthbar()
+                        self.maxrange = 1
+                        self.range = self.maxrange
+                        self.attack_cooldown = 2400
+                        self.projectile_speed = 0.01
+                        self.effects = {}
+                        self.projectile_hit_effect = None
+                        self.rangerect = Range(self.range, self.range, self.rect.center)
+                        self.attack_method = "arrow"
+                        self.image = pygame.image.load('images/towers/mining_tower_lvl1.bmp')
+                        self.popup_number = 0
+                        self.game.gold -= 150
                         self.game.scoreboard.prep_score()
                     else:
                         self.popup = Popup(self.game, self, "Not enough gold!", (self.rect.centerx, self.rect.centery + 50), 40, [])
@@ -451,6 +497,56 @@ class Tower(Sprite):
                         self.image = pygame.image.load('images/towers/rock_tower_lvl3.bmp')
                         self.popup_number = 0
                         self.game.gold -= 240
+                        self.game.scoreboard.prep_score()
+                    else:
+                        self.popup = Popup(self.game, self, "Not enough gold!", (self.rect.centerx, self.rect.centery + 50), 40, [])
+
+        elif self.type == "mining_tower":
+            if button_number == 1:
+                self.popup.delete()
+                self.popup = None
+                # Mining tower level 2
+                if self.level == 1:
+                    if self.game.gold >= 200:
+                        self.type = "mining_tower"
+                        self.level = 2
+                        self.damage = 0
+                        self.health = self.settings.tower_health / 2
+                        self.set_healthbar()
+                        self.maxrange = 1
+                        self.range = self.maxrange
+                        self.attack_cooldown = 2400
+                        self.projectile_speed = 0.01
+                        self.effects = {}
+                        self.projectile_hit_effect = None
+                        self.rangerect = Range(self.range, self.range, self.rect.center)
+                        self.attack_method = "arrow"
+                        self.image = pygame.image.load('images/towers/mining_tower_lvl2.bmp')
+                        self.popup_number = 0
+                        self.game.gold -= 200
+                        self.game.scoreboard.prep_score()
+                    else:
+                        self.popup = Popup(self.game, self, "Not enough gold!", (self.rect.centerx, self.rect.centery + 50), 40, [])
+
+                # Mining tower level 2
+                elif self.level == 2:
+                    if self.game.gold >= 250:
+                        self.type = "mining_tower"
+                        self.level = 3
+                        self.damage = 0
+                        self.health = self.settings.tower_health
+                        self.set_healthbar()
+                        self.maxrange = 1
+                        self.range = self.maxrange
+                        self.attack_cooldown = 2400
+                        self.projectile_speed = 0.01
+                        self.effects = {}
+                        self.projectile_hit_effect = None
+                        self.rangerect = Range(self.range, self.range, self.rect.center)
+                        self.attack_method = "arrow"
+                        self.image = pygame.image.load('images/towers/mining_tower_lvl3.bmp')
+                        self.popup_number = 0
+                        self.game.gold -= 250
                         self.game.scoreboard.prep_score()
                     else:
                         self.popup = Popup(self.game, self, "Not enough gold!", (self.rect.centerx, self.rect.centery + 50), 40, [])

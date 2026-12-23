@@ -196,11 +196,11 @@ class Enemy(Sprite):
             self._move_enemy()
         self.healthbarbackground.midbottom = self.rect.midtop
         self.healthbar.topleft = self.healthbarbackground.topleft
-        if self.special_move == "mine" and not self.frozen > 0:
+        if self.special_move == "mine" and not self.frozen > 0 and not self.stunned > 0:
             self._miner_attack()
-        elif self.special_move == "dig" and not self.frozen > 0:
+        elif self.special_move == "dig" and not self.frozen > 0 and not self.stunned > 0:
             self._digger_attack()
-        elif self.special_move == "catapult" and not self.frozen > 0:
+        elif self.special_move == "catapult" and not self.frozen > 0 and not self.stunned > 0:
             self._catapult_attack()
 
         if self.item != None:
@@ -208,7 +208,16 @@ class Enemy(Sprite):
 
     def _move_enemy(self):
         """Move the enemy along the path."""
-        if not pygame.sprite.spritecollideany(self, self.towers):    
+        if pygame.sprite.spritecollideany(self, self.towers):
+            tower = pygame.sprite.spritecollideany(self, self.towers)
+            if tower.placed:
+                placed = True
+            else:
+                placed = False
+        else:
+            tower = None
+            placed = False
+        if tower == None or not placed:
             match self.movement_phase:
                 case 0:
                     self.x += self.speed
@@ -320,7 +329,7 @@ class Enemy(Sprite):
         if self.frozen > 0:
             if self.ice_weakness <= 0:
                 self.frozen = 0
-                self.speed += 0.3
+                self.speed += 0.5
             else:
                 self.frozen -= 1
         if self.stunned > 0:
@@ -386,22 +395,28 @@ class Enemy(Sprite):
                 self.not_moving = True
                 self.game.shortcut_rounds = 0
         else:
-            if self.game.shortcut_length <= 180:
-                if not self.slowness > 0:
-                    if self.rect.top <= 383 - self.game.shortcut_length:
-                        self.game.shortcut_rounds = 0
-                        self.game.change_shortcut_length(0.5)
-                    self.y -= 0.5
-                else:
-                    if self.rect.top <= 383 - self.game.shortcut_length:
-                        self.game.shortcut_rounds = 0
-                        self.game.change_shortcut_length(0.25)
-                    self.y -= 0.25
-            elif self.rect.top >= 140:
-                self.y -= self.speed
+            if pygame.sprite.spritecollideany(self, self.towers):
+                if self.stunned <= 0:
+                    tower = pygame.sprite.spritecollideany(self, self.towers)
+                    tower.hit(self.damage, {})
+                    self.stunned = 60
             else:
-                self.not_moving = False
-                self.movement_phase = 8
+                if self.game.shortcut_length <= 180:
+                        if not self.slowness > 0:
+                            if self.rect.top <= 383 - self.game.shortcut_length:
+                                self.game.shortcut_rounds = 0
+                                self.game.change_shortcut_length(0.5)
+                            self.y -= 0.5
+                        else:
+                            if self.rect.top <= 383 - self.game.shortcut_length:
+                                self.game.shortcut_rounds = 0
+                                self.game.change_shortcut_length(0.25)
+                            self.y -= 0.25
+                elif self.rect.top >= 140:
+                    self.y -= self.speed
+                else:
+                    self.not_moving = False
+                    self.movement_phase = 8
             self.rect.y = self.y
 
     def _catapult_attack(self):
