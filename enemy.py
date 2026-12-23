@@ -393,7 +393,6 @@ class Enemy(Sprite):
         if not self.not_moving:
             if self.movement_phase == 1:
                 self.not_moving = True
-                self.game.shortcut_rounds = 0
         else:
             if pygame.sprite.spritecollideany(self, self.towers):
                 if self.stunned <= 0:

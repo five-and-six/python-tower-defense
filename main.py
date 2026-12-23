@@ -476,9 +476,9 @@ class TowerDefense:
         """Update the screen."""
         self.screen.blit(self.background, (0, 0))
 
+        self.screen.fill(self.path_color, self.shortcut)
         for tower in self.towers:
             tower.draw(self.screen)
-        self.screen.fill(self.path_color, self.shortcut)
         if self.game_active:
             self.traps.draw(self.screen)
         for button in self.buttons:

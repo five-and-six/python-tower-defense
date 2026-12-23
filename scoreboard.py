@@ -79,7 +79,7 @@ class Scoreboard:
         """Show the scores on the screen."""
         self.game.screen.blit(self.gold_image, self.gold_rect)
         self.game.screen.blit(self.health_image, self.health_rect)
-        if len(self.game.enemies) <= 0:
+        if len(self.game.enemies) <= 0 and self.game.enemies_to_spawn <= 0:
             self.game.screen.blit(self.nextwave_image, self.nextwave_rect)
         else:
             self.game.screen.blit(self.enemies_image, self.enemies_rect)
