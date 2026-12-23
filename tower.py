@@ -8,7 +8,7 @@ from projectile import Projectile
 class Tower(Sprite):
     """A tower!"""
 
-    def __init__(self, game, pos = (0, 0), type = "none"):
+    def __init__(self, game, pos = (0, 0), type = "none", placed = False):
         """Initialize the tower."""
         super().__init__()
         self.game = game
@@ -33,7 +33,8 @@ class Tower(Sprite):
         self.projectile_speed = 1
         self.effects = {}
         self.projectile_hit_effect = None
-        self.health = 9999999
+        self.health = self.settings.tower_health
+        self.placed = placed
 
         self.rangerect = Range(self.range, self.range, self.rect.center)
 
@@ -74,7 +75,10 @@ class Tower(Sprite):
         """When the tower gets hit."""
         self.health -= damage
         if self.health <= 0:
-            self.reset()
+            if not self.placed:
+                self.reset()
+            else:
+                self.group.remove(self)
         self.modify_healthbar()
         self.health_bar_show_time = 300
 
@@ -119,10 +123,10 @@ class Tower(Sprite):
             case "rock_tower":
                 if self.level == 1:
                     message = "Rock Tower - Level 1"
-                    button_message = "Upgrade - 240G"
+                    button_message = "Upgrade - 180G"
                 elif self.level == 2:
                     message = "Rock Tower - Level 2"
-                    button_message = "Upgrade - 360G"
+                    button_message = "Upgrade - 240G"
         if self.level == 3:
             tower_title = self.type.replace('_',' ').title()
             message = f"{tower_title} - Level 3"
@@ -407,7 +411,7 @@ class Tower(Sprite):
                 self.popup = None
                 # Rock tower level 2
                 if self.level == 1:
-                    if self.game.gold >= 240:
+                    if self.game.gold >= 180:
                         self.type = "rock_tower"
                         self.level = 2
                         self.damage = 6
@@ -423,14 +427,14 @@ class Tower(Sprite):
                         self.attack_method = "rock"
                         self.image = pygame.image.load('images/towers/rock_tower_lvl2.bmp')
                         self.popup_number = 0
-                        self.game.gold -= 240
+                        self.game.gold -= 180
                         self.game.scoreboard.prep_score()
                     else:
                         self.popup = Popup(self.game, self, "Not enough gold!", (self.rect.centerx, self.rect.centery + 50), 40, [])
 
                 # Rock tower level 2 (Trebuchet)
                 elif self.level == 2:
-                    if self.game.gold >= 360:
+                    if self.game.gold >= 240:
                         self.type = "rock_tower"
                         self.level = 3
                         self.damage = 10
@@ -446,7 +450,7 @@ class Tower(Sprite):
                         self.attack_method = "rock"
                         self.image = pygame.image.load('images/towers/rock_tower_lvl3.bmp')
                         self.popup_number = 0
-                        self.game.gold -= 360
+                        self.game.gold -= 240
                         self.game.scoreboard.prep_score()
                     else:
                         self.popup = Popup(self.game, self, "Not enough gold!", (self.rect.centerx, self.rect.centery + 50), 40, [])
@@ -460,13 +464,18 @@ class Tower(Sprite):
         elif self.level == 3:
             gold = 100
         damagelevel = self.maxhealth - self.health
+        if self.placed:
+            gold += 250
         goldearned = gold - ((gold / self.maxhealth) * damagelevel)
         self.game.gold += int(goldearned)
         self.game.scoreboard.prep_score()
         self.popup.delete()
         self.popup_number = 0
         self.popup = None
-        self.reset()
+        if not self.placed:
+            self.reset()
+        else:
+            self.group.remove(self)
 
     def _options_menu_button_clicked(self, button_number):
         """Whne a button in the options menu is clicked."""
@@ -505,7 +514,7 @@ class Tower(Sprite):
         self.projectile_speed = 1
         self.effects = {}
         self.projectile_hit_effect = None
-        self.health = 1
+        self.health = self.settings.tower_health
         if self.popup is not None:
             self.popup.delete()
             self.popup = None

@@ -208,59 +208,66 @@ class Enemy(Sprite):
 
     def _move_enemy(self):
         """Move the enemy along the path."""
-        match self.movement_phase:
-            case 0:
-                self.x += self.speed
-                if self.x >= 220:
-                    self.movement_phase = 1
-                    self.x_direction = "right"
-            case 1:
-                if self.game.shortcut_length < 180:
-                    self.y += self.speed
-                    if self.y >= 620:
-                        self.movement_phase = 2
-                else:
+        if not pygame.sprite.spritecollideany(self, self.towers):    
+            match self.movement_phase:
+                case 0:
+                    self.x += self.speed
+                    if self.x >= 220:
+                        self.movement_phase = 1
+                        self.x_direction = "right"
+                case 1:
+                    if self.game.shortcut_length < 180:
+                        self.y += self.speed
+                        if self.y >= 620:
+                            self.movement_phase = 2
+                    else:
+                        self.y -= self.speed
+                        if self.rect.top <= 140:
+                            self.movement_phase = 8
+                case 2:
+                    self.x += self.speed
+                    if self.x >= 1072:
+                        self.movement_phase = 3
+                        self.x_direction = "left"
+                        self.image = pygame.image.load(f'images/enemies/{self.type}.bmp')
+                case 3:
                     self.y -= self.speed
-                    if self.rect.top <= 140:
+                    if self.y <= 130:
+                        self.movement_phase = 4
+                case 4:
+                    self.x -= self.speed
+                    if self.x <= 790:
+                        self.movement_phase = 5
+                case 5:
+                    self.y += self.speed
+                    if self.y >= 375:
+                        self.movement_phase = 6
+                case 6:
+                    self.x -= self.speed
+                    if self.x <= 455:
+                        self.movement_phase = 7
+                case 7:
+                    self.y -= self.speed
+                    if self.y <= 140:
                         self.movement_phase = 8
-            case 2:
-                self.x += self.speed
-                if self.x >= 1072:
-                    self.movement_phase = 3
-                    self.x_direction = "left"
-                    self.image = pygame.image.load(f'images/enemies/{self.type}.bmp')
-            case 3:
-                self.y -= self.speed
-                if self.y <= 130:
-                    self.movement_phase = 4
-            case 4:
-                self.x -= self.speed
-                if self.x <= 790:
-                    self.movement_phase = 5
-            case 5:
-                self.y += self.speed
-                if self.y >= 375:
-                    self.movement_phase = 6
-            case 6:
-                self.x -= self.speed
-                if self.x <= 455:
-                    self.movement_phase = 7
-            case 7:
-                self.y -= self.speed
-                if self.y <= 140:
-                    self.movement_phase = 8
-            case 8:
-                self.x -= self.speed
-                if self.x <= 130:
-                    self.movement_phase = 9
-            case 9:
-                self.y -= self.speed
-                if self.y <= 60:
-                    self.movement_phase = -1
-                    self._hit_base()
+                case 8:
+                    self.x -= self.speed
+                    if self.x <= 130:
+                        self.movement_phase = 9
+                case 9:
+                    self.y -= self.speed
+                    if self.y <= 60:
+                        self.movement_phase = -1
+                        self._hit_base()
+        else:
+            if self.stunned <= 0:
+                tower = pygame.sprite.spritecollideany(self, self.towers)
+                tower.hit(self.damage, {})
+                self.stunned = 60
 
         self.rect.x = self.x
         self.rect.y = self.y
+
 
     def hit(self, damage, effects = {}, damage_type = "arrow"):
         """When the enemy gets hit."""
@@ -313,6 +320,7 @@ class Enemy(Sprite):
         if self.frozen > 0:
             if self.ice_weakness <= 0:
                 self.frozen = 0
+                self.speed += 0.3
             else:
                 self.frozen -= 1
         if self.stunned > 0:
