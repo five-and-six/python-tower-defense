@@ -68,6 +68,8 @@ class TowerDefense:
         self.area_effects = pygame.sprite.Group()
         self.traps = pygame.sprite.Group()
 
+        self.time_active = 0
+
         self.scoreboard = Scoreboard(self)
 
         #enemy = Enemy(self, "miner", (50, 380))
@@ -86,6 +88,7 @@ class TowerDefense:
         self.check_keys()
         #if not self.paused:
         if self.game_active and not self.paused:
+            self.time_active += 1
             self.towers.update()
             self.projectiles.update()
             self.area_effects.update()

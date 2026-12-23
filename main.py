@@ -214,6 +214,8 @@ class TowerDefense:
                 tower.popup_number = 0
                 tower.popup = None
         self.place_towers()
+        self.new_tower_cost = 500
+        self.time_active = 0
         self.enemies.empty()
         self.projectiles.empty()
         self.area_effects.empty()
