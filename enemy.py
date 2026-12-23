@@ -28,23 +28,43 @@ class Enemy(Sprite):
         if type != "random":
             self.type = type
         else:
-            randomtype = randint(1, 81)
-            if randomtype <= 32:
-                self.type = "zombie"
-            elif randomtype <= 48:
-                self.type = "skeleton"
-            elif randomtype <= 56:
-                self.type = "miner"
-            elif randomtype <= 64:
-                self.type = "blaze"
-            elif randomtype <= 72:
-                self.type = "frozen"
-            elif randomtype <= 75:
-                self.type = "digger"
-            elif randomtype <= 77:
-                self.type = "catapult"
+            if self.game.wave < 25:
+                randomtype = randint(1, 81)
+                if randomtype <= 32:
+                    self.type = "zombie"
+                elif randomtype <= 48:
+                    self.type = "skeleton"
+                elif randomtype <= 56:
+                    self.type = "miner"
+                elif randomtype <= 64:
+                    self.type = "blaze"
+                elif randomtype <= 72:
+                    self.type = "frozen"
+                elif randomtype <= 75:
+                    self.type = "digger"
+                elif randomtype <= 77:
+                    self.type = "catapult"
+                else:
+                    self.type = "ninja"
             else:
-                self.type = "ninja"
+                randomtype = randint(1, 82)
+                if randomtype <= 20:
+                    self.type = "zombie"
+                elif randomtype <= 40:
+                    self.type = "skeleton"
+                elif randomtype <= 50:
+                    self.type = "miner"
+                elif randomtype <= 59:
+                    self.type = "blaze"
+                elif randomtype <= 68:
+                    self.type = "frozen"
+                elif randomtype <= 73:
+                    self.type = "digger"
+                elif randomtype <= 77:
+                    self.type = "catapult"
+                else:
+                    self.type = "ninja"
+
         self.image = pygame.transform.flip(pygame.image.load(f'images/enemies/{self.type}.bmp'), True, False)
         self.fire_image = pygame.image.load(f'images/effects/fire.bmp')
         self.frozen_image = pygame.image.load(f'images/effects/frozen.bmp')

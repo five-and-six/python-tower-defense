@@ -36,8 +36,9 @@ class Scoreboard:
         health_str = f"Base: {str(self.game.base_health)}"
         self.health_image = self.font.render(health_str, True, self.health_text_color, self.game.settings.background_color)
 
-        nextwave_str = f"{str(int(self.game.nextwavetime / 60))}"
-        self.nextwave_image = self.font.render(nextwave_str, True, self.nextwave_text_color, self.game.settings.background_color)
+        if self.game.nextwavetime % 60 == 0 or (self.game.nextwavetime - 1) % 60 == 0:
+            nextwave_str = f"{str(int(self.game.nextwavetime / 60))}"
+            self.nextwave_image = self.font.render(nextwave_str, True, self.nextwave_text_color, self.game.settings.background_color)
 
         enemies_str = f"{str(int(len(self.game.enemies) + self.game.enemies_to_spawn))}"
         self.enemies_image = self.font.render(enemies_str, True, self.enemies_text_color, self.game.settings.background_color)

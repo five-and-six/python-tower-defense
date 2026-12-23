@@ -332,6 +332,7 @@ class TowerDefense:
         if len(self.enemies) == 0 and self.enemies_to_spawn <= 0:
             if self.shortcut_length > 0 and self.shortcut_rounds >= self.settings.shortcut_rounds:
                 self.change_shortcut_length(-((180 / self.settings.wave_interval) / self.settings.rounds_to_clear_shortcut))
+                print(-((180 / self.settings.wave_interval) / self.settings.rounds_to_clear_shortcut))
             if not self.fastforwarding_wave_wait:
                 self.nextwavetime -= 1
             else:
@@ -451,6 +452,7 @@ class TowerDefense:
 
         for tower in self.towers:
             tower.draw(self.screen)
+        self.screen.fill(self.path_color, self.shortcut)
         if self.game_active:
             self.traps.draw(self.screen)
         for button in self.buttons:
@@ -458,7 +460,6 @@ class TowerDefense:
         
         if self.game_active:
             self.scoreboard.show_score()
-            self.screen.fill(self.path_color, self.shortcut)
             for enemy in self.enemies:
                 enemy.draw()
             self.projectiles.draw(self.screen)

@@ -15,7 +15,7 @@ class Settings:
         self.difficulty = "normal"
 
         if self.difficulty == "normal":
-            self.starting_gold = 181
+            self.starting_gold = 180
             self.starting_base_health = 1
             self.wave_interval = 600
             self.enemy_interval = 80 # (This isn't used, but keep it here)
@@ -24,7 +24,7 @@ class Settings:
             self.enemy_health_modifier_addition_amount = 0.05
             self.enemy_speed_modifier_addition_amount = 0.05
             self.enemy_item_frequency_multiplier_addition_amount = 0.1
-            self.shortcut_rounds = 3
+            self.shortcut_rounds = 2
             self.rounds_to_clear_shortcut = 1
 
         # Tower settings:
