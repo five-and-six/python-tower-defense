@@ -79,14 +79,17 @@ class Tower(Sprite):
 
     def hit(self, damage, effects = {}, damage_type = "rock"):
         """When the tower gets hit."""
-        self.health -= damage
-        if self.health <= 0:
-            if not self.placed:
-                self.reset()
-            else:
-                self.group.remove(self)
-        self.modify_healthbar()
-        self.health_bar_show_time = 300
+        if self.type != "none":
+            self.health -= damage
+            if self.health <= 0:
+                if not self.placed:
+                    self.reset()
+                else:
+                    self.group.remove(self)
+            self.modify_healthbar()
+            self.health_bar_show_time = 300
+        else:
+            pass
 
     def modify_healthbar(self):
         """Modify the health bar value."""

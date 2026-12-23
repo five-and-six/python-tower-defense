@@ -357,7 +357,6 @@ class TowerDefense:
         if len(self.enemies) == 0 and self.enemies_to_spawn <= 0:
             if self.shortcut_length > 0 and self.shortcut_rounds >= self.settings.shortcut_rounds:
                 self.change_shortcut_length(-((180 / self.settings.wave_interval) / self.settings.rounds_to_clear_shortcut))
-                print(-((180 / self.settings.wave_interval) / self.settings.rounds_to_clear_shortcut))
             if not self.fastforwarding_wave_wait:
                 self.nextwavetime -= 1
             else:
