@@ -385,7 +385,7 @@ class Enemy(Sprite):
                 if not self.stunned > 0:
                     self.target.hit(self.damage)
                     self.stunned = 120 * self.mine_cooldown_multiplier / self.speed
-                    if self.target.health <= 0:
+                    if self.target.health <= 0 or self.target.type == "none":
                         self.defeated()
 
     def _digger_attack(self):
